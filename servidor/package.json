@@ -1,0 +1,22 @@
+{
+  "name": "@coiote/servidor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts --desenvolvimento",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --external:ws --outfile=dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@coiote/compartilhado": "0.1.0",
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
+  }
+}

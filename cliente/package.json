@@ -1,0 +1,28 @@
+{
+  "name": "@coiote/cliente",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@coiote/compartilhado": "0.1.0",
+    "@fontsource/rokkitt": "6.0.0",
+    "@fontsource/rye": "6.0.0",
+    "@react-three/fiber": "9.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

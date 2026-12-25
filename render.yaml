@@ -1,0 +1,11 @@
+# Receita que o Render lê para criar o servidor do jogo no plano gratuito.
+services:
+  - type: web
+    name: coiote-manco
+    runtime: node
+    plan: free
+    # O lugar mais perto do Brasil entre os que o Render oferece. Não dá para mudar depois de criado.
+    region: virginia
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node servidor/dist/index.js
+    healthCheckPath: /saude

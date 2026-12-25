@@ -1,0 +1,3 @@
+# As malhas e as imagens nunca podem ter as quebras de linha trocadas pelo Git do Windows.
+*.bin binary
+*.webp binary

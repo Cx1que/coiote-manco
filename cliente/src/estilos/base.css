@@ -1,0 +1,232 @@
+@font-face {
+  font-family: 'Rye';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/rye/files/rye-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rokkitt';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/rokkitt/files/rokkitt-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rokkitt';
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/rokkitt/files/rokkitt-latin-700-normal.woff2') format('woff2');
+}
+
+/*
+ * Tinta passada com pincel seco por cima da cena, letras de cartaz em papel velho e dois acentos:
+ * o vermelho dos avisos e o latão do dinheiro. Nada de caixas arredondadas: quem dá a forma são
+ * as beiradas falhadas das imagens em recursos/interface.
+ */
+:root {
+  color-scheme: dark;
+  --tinta: #120d0a;
+  --osso: #eee3c9;
+  --osso-apagado: #bfae8c;
+  --latao: #dcae5c;
+  --vermelho: #b23322;
+  --vermelho-claro: #ec7a62;
+  --letra-de-papel: #2b1d13;
+  --margem: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --topo: max(14px, env(safe-area-inset-top));
+  --rodape: max(14px, env(safe-area-inset-bottom));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#raiz {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--tinta);
+  color: var(--osso);
+  font: 400 19px/1.2 Rokkitt, Rockwell, 'Roboto Slab', Georgia, serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-family: Rye, Rokkitt, serif;
+  font-weight: 400;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--latao);
+  outline-offset: 2px;
+}
+
+/* ---------- Botões: blocos de tipografia ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 2px 16px 0;
+  border: 7px solid transparent;
+  border-image: url('../recursos/interface/bloco-vazio.webp') 18 fill / 9px / 0 stretch;
+  background: none;
+  color: var(--osso);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.botao svg {
+  flex: none;
+  font-size: 22px;
+}
+
+/* A cor por baixo fecha as emendas entre os pedaços da moldura. */
+.botao-claro {
+  border-image-source: url('../recursos/interface/bloco-claro.webp');
+  background: linear-gradient(#e3d5b1, #e3d5b1) center / calc(100% - 12px) calc(100% - 12px) border-box no-repeat;
+  color: var(--letra-de-papel);
+}
+
+.botao-vermelho {
+  border-image-source: url('../recursos/interface/bloco-vermelho.webp');
+  background: linear-gradient(#9c2a1c, #9c2a1c) center / calc(100% - 12px) calc(100% - 12px) border-box no-repeat;
+  color: #fff3dc;
+}
+
+.botao-principal {
+  min-height: 52px;
+  font-size: 21px;
+}
+
+.botao-discreto {
+  border-image: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.botao:not(:disabled):hover {
+  filter: brightness(1.13);
+}
+
+.botao:not(:disabled):active {
+  filter: brightness(0.82);
+}
+
+.botao:disabled {
+  opacity: 0.45;
+}
+
+.campo {
+  height: 46px;
+  padding: 2px 12px 0;
+  border: 0;
+  border-bottom: 2px solid var(--osso-apagado);
+  border-radius: 0;
+  background: rgb(238 227 201 / 0.1);
+  color: var(--osso);
+  font-weight: 700;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.campo::placeholder {
+  color: var(--osso-apagado);
+  font-weight: 400;
+}
+
+/* ---------- Cartas do baralho na interface ---------- */
+
+.carta {
+  position: relative;
+  display: block;
+  width: var(--largura-da-carta, 60px);
+  aspect-ratio: 180 / 257;
+  border-radius: 7%;
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.55);
+}
+
+/* ---------- Tela de abertura ---------- */
+
+.abrindo {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 42%, #33200f 0, #1a110b 45%, var(--tinta) 78%);
+  color: var(--osso-apagado);
+  text-align: center;
+}
+
+.nome-da-casa {
+  color: var(--osso);
+  font: 400 clamp(44px, 10vw, 104px) / 1 Rye, Rokkitt, serif;
+}
+
+.barra-de-abertura {
+  width: min(320px, 70vw);
+  height: 3px;
+  margin-top: 6px;
+  background: rgb(238 227 201 / 0.18);
+}
+
+.barra-de-abertura span {
+  display: block;
+  height: 100%;
+  background: var(--latao);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

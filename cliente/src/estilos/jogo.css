@@ -1,0 +1,1418 @@
+.jogo {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cena {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+/* Lente antiga: as beiradas da imagem escurecem e juntam o olhar na mesa. */
+.cena::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 82% at 50% 52%, transparent 52%, rgb(10 6 3 / 0.62) 100%);
+  pointer-events: none;
+}
+
+/* A interface cobre a cena inteira, mas só os botões recebem toques. */
+.interface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.interface button,
+.interface .painel-de-jogo,
+.interface .bandeja,
+.interface .menu-do-amigo,
+.interface .folha,
+.interface .editor {
+  pointer-events: auto;
+}
+
+/* Pinceladas de tinta: o fundo de tudo o que é texto por cima da cena. */
+.centro,
+.painel-de-jogo,
+.bandeja,
+.menu-do-amigo {
+  border: 14px solid transparent;
+  border-image: url('../recursos/interface/tinta-painel.webp') 40 70 fill / 18px 34px / 4px 14px stretch;
+}
+
+.nome,
+.aposta,
+.minhas-fichas,
+.dica,
+.faixa-de-conexao,
+.recados li,
+.balao {
+  border: 6px solid transparent;
+  border-image: url('../recursos/interface/tinta-etiqueta.webp') 26 70 fill / 8px 22px / 2px 10px stretch;
+}
+
+/* ---------- Canto de cima: cartas comunitárias ---------- */
+
+.centro {
+  --largura-da-carta: 60px;
+  position: absolute;
+  top: calc(var(--topo) - 6px);
+  left: var(--margem);
+  z-index: 1;
+  padding: 0 4px;
+}
+
+.comunitarias {
+  display: flex;
+  gap: 6px;
+}
+
+.comunitarias .carta {
+  animation: virar-carta 0.32s ease-out;
+}
+
+.vaga-da-carta {
+  display: block;
+  width: var(--largura-da-carta);
+  aspect-ratio: 180 / 257;
+  border: 1.5px dashed rgb(238 227 201 / 0.34);
+  border-radius: 7%;
+}
+
+/* As cartas que fazem a combinação sobem um pouco e ganham um filete de latão. */
+.carta[data-conta='true'] {
+  outline: 3px solid var(--latao);
+  outline-offset: -1px;
+  translate: 0 -3px;
+}
+
+.carta[data-sobra='true'] {
+  opacity: 0.42;
+}
+
+@keyframes virar-carta {
+  from {
+    transform: rotateY(88deg);
+  }
+}
+
+.linha-do-centro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.linha-do-centro strong {
+  color: var(--latao);
+}
+
+.botao-de-combinacoes {
+  min-height: 40px;
+  padding: 2px 6px 0;
+  font-size: 17px;
+}
+
+.botao-de-combinacoes[aria-expanded='true'] {
+  border-image-source: url('../recursos/interface/bloco-claro.webp');
+  color: var(--letra-de-papel);
+}
+
+/* ---------- Canto de cima: opções ---------- */
+
+.topo {
+  position: absolute;
+  top: var(--topo);
+  right: var(--margem);
+  z-index: 2;
+}
+
+.opcoes-da-mesa {
+  display: flex;
+  gap: 4px;
+}
+
+.botao-do-topo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 7px solid transparent;
+  border-image: url('../recursos/interface/bloco-vazio.webp') 18 fill / 8px / 0 stretch;
+  background: none;
+  font-size: 25px;
+}
+
+.botao-do-topo:hover {
+  filter: brightness(1.3);
+}
+
+.botao-do-topo[aria-pressed='false'] {
+  color: rgb(238 227 201 / 0.5);
+}
+
+.botao-do-topo[aria-expanded='true'] {
+  border-image-source: url('../recursos/interface/bloco-claro.webp');
+  color: var(--letra-de-papel);
+}
+
+.botao-das-opcoes {
+  display: none;
+}
+
+/* ---------- Rodapé: minha mão, painel e expressões ---------- */
+
+/* As folhas de papel passam por cima do meu canto, mas nunca dos botões de jogar. */
+
+.rodape {
+  position: absolute;
+  right: var(--margem);
+  bottom: var(--rodape);
+  left: var(--margem);
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 440px);
+  align-items: end;
+  gap: 18px;
+}
+
+.meu-canto {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: end;
+  gap: 16px;
+}
+
+.minha-mao {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.minhas-cartas {
+  --largura-da-carta: 74px;
+  display: flex;
+  padding-left: 8px;
+}
+
+.minhas-cartas .carta {
+  rotate: -4deg;
+  animation: virar-carta 0.32s ease-out;
+}
+
+.minhas-cartas .carta + .carta {
+  margin-left: -14px;
+  rotate: 5deg;
+}
+
+.minhas-fichas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.minhas-fichas svg {
+  color: var(--latao);
+  font-size: 28px;
+}
+
+.minhas-fichas strong {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.minhas-fichas span {
+  color: var(--osso-apagado);
+}
+
+.painel-de-jogo {
+  position: relative;
+  z-index: 5;
+  min-width: 0;
+  padding: 0 4px 2px;
+}
+
+.painel-de-jogo header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.momento {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.momento[data-tom='bom'] {
+  color: var(--latao);
+}
+
+.momento[data-tom='ruim'] {
+  color: var(--vermelho-claro);
+}
+
+.segundos {
+  flex: none;
+  color: var(--osso-apagado);
+  font-variant-numeric: tabular-nums;
+}
+
+.minha-combinacao {
+  margin-top: 1px;
+  color: var(--osso-apagado);
+  font-size: 20px;
+}
+
+.barra-de-tempo {
+  height: 4px;
+  margin-top: 5px;
+  background: rgb(238 227 201 / 0.16);
+}
+
+.barra-de-tempo span {
+  display: block;
+  height: 100%;
+  background: var(--osso);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+
+.barra-de-tempo[data-acabando='true'] span {
+  background: var(--vermelho-claro);
+}
+
+.linha-de-botoes {
+  display: flex;
+  margin-top: 10px;
+}
+
+.jogadas {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.botoes-das-jogadas {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.botoes-das-jogadas .botao {
+  flex-direction: column;
+  gap: 0;
+  min-height: 62px;
+  padding-inline: 0;
+  font-weight: 400;
+  font-size: 18px;
+}
+
+.botoes-das-jogadas .botao strong {
+  font-size: 25px;
+  line-height: 0.95;
+}
+
+.aumento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.atalhos {
+  display: flex;
+  flex: none;
+}
+
+.atalhos button {
+  min-height: 40px;
+  padding: 2px 8px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--osso-apagado);
+}
+
+.atalhos button[aria-pressed='true'] {
+  border-bottom-color: var(--latao);
+  color: var(--osso);
+  font-weight: 700;
+}
+
+.aumento input {
+  --trilho: linear-gradient(90deg, var(--latao) calc(var(--parte) * 100%), rgb(238 227 201 / 0.24) 0);
+  flex: 1;
+  min-width: 90px;
+  height: 40px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+
+.aumento input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--trilho);
+}
+
+.aumento input::-moz-range-track {
+  height: 4px;
+  background: var(--trilho);
+}
+
+/* A peça do controle é uma ficha de barro. */
+.aumento input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -12px;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background:
+    radial-gradient(circle, #8e2a1d 0 33%, transparent 35%),
+    radial-gradient(circle, #ddcda6 0 45%, transparent 47%),
+    repeating-conic-gradient(#ddcda6 0 20deg, #8e2a1d 20deg 60deg);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.6);
+}
+
+.aumento input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #8e2a1d 0 33%, transparent 35%),
+    radial-gradient(circle, #ddcda6 0 45%, transparent 47%),
+    repeating-conic-gradient(#ddcda6 0 20deg, #8e2a1d 20deg 60deg);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.6);
+}
+
+/* ---------- Emotes e frases ---------- */
+
+.expressoes {
+  position: relative;
+}
+
+.botoes-de-expressao {
+  display: flex;
+  gap: 6px;
+}
+
+.botao-redondo {
+  flex-direction: column;
+  gap: 2px;
+  width: 82px;
+  min-height: 84px;
+  padding: 0;
+  font-size: 17px;
+}
+
+.botao-redondo .foto {
+  width: 46px;
+  height: 46px;
+}
+
+.botao-redondo svg {
+  height: 46px;
+  font-size: 38px;
+}
+
+.botao-redondo[aria-expanded='true'] {
+  border-image-source: url('../recursos/interface/bloco-claro.webp');
+  color: var(--letra-de-papel);
+}
+
+.foto {
+  display: block;
+  overflow: hidden;
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bandeja {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  gap: 4px;
+}
+
+.bandeja-de-emotes {
+  grid-template-columns: repeat(3, 118px);
+}
+
+.bandeja-de-frases {
+  width: 380px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.emote,
+.frase,
+.provocacao {
+  border: 0;
+  background: none;
+}
+
+.emote {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 2px 6px;
+  line-height: 1.05;
+}
+
+.emote .foto {
+  width: 88px;
+  height: 80px;
+}
+
+.frase {
+  min-height: 46px;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.emote:hover,
+.frase:hover,
+.provocacao:hover,
+.emote:active,
+.frase:active,
+.provocacao:active {
+  background: rgb(238 227 201 / 0.14);
+}
+
+/* ---------- Etiquetas presas na cena ---------- */
+
+.etiquetas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.pessoa {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.nome {
+  position: relative;
+  display: grid;
+  min-width: 92px;
+  max-width: 230px;
+  padding: 0 8px;
+  background: none;
+  text-align: center;
+  line-height: 1.08;
+}
+
+.nome strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.nome span {
+  color: var(--latao);
+  font-size: 17px;
+}
+
+.nome em {
+  color: var(--osso-apagado);
+  font-size: 16px;
+  font-style: normal;
+}
+
+.nome em[data-tom='bom'] {
+  color: var(--latao);
+  font-weight: 700;
+}
+
+.nome .barra-de-tempo {
+  margin: 3px 0 1px;
+}
+
+/* Na vez de alguém, a tinta dá lugar ao papel. */
+.pessoa[data-na-vez='true'] .nome {
+  border-image: url('../recursos/interface/bloco-claro.webp') 18 fill / 9px / 1px 4px stretch;
+  color: var(--letra-de-papel);
+}
+
+.pessoa[data-na-vez='true'] .nome :is(span, em) {
+  color: #6a4a26;
+}
+
+.pessoa[data-na-vez='true'] .barra-de-tempo {
+  background: rgb(43 29 19 / 0.22);
+}
+
+.pessoa[data-na-vez='true'] .barra-de-tempo span {
+  background: var(--vermelho);
+}
+
+.pessoa[data-fora='true'] .nome,
+.pessoa[data-sem-conexao='true'] .nome {
+  opacity: 0.66;
+}
+
+/* Fora da tela, uma seta aponta para onde a pessoa está. */
+.pessoa:not([data-borda='dentro']) .nome::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: solid var(--osso);
+  border-width: 0 0 2.5px 2.5px;
+}
+
+.pessoa[data-borda='esquerda'] .nome::before {
+  left: -8px;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.pessoa[data-borda='direita'] .nome::before {
+  right: -8px;
+  transform: translateY(-50%) rotate(225deg);
+}
+
+.balao {
+  max-width: 230px;
+  padding: 0 8px;
+  border-image: url('../recursos/interface/bloco-claro.webp') 18 fill / 10px / 3px 6px stretch;
+  color: var(--letra-de-papel);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  animation: aparecer 0.18s ease-out;
+}
+
+.meu-balao {
+  position: absolute;
+  bottom: calc(var(--rodape) + 190px);
+  left: 50%;
+  translate: -50% 0;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+}
+
+.aposta {
+  padding: 0 4px;
+  color: var(--latao);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.menu-do-amigo {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  max-width: calc(100vw - 24px);
+}
+
+.menu-do-amigo p {
+  max-width: 200px;
+  padding: 4px 6px;
+}
+
+.provocacao {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 78px;
+  min-height: 66px;
+  padding: 6px 2px 4px;
+}
+
+.provocacao svg {
+  font-size: 32px;
+}
+
+.ficha {
+  --cor-da-ficha: #2d4468;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 4px;
+  padding: 2px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ddcda6 0 50%, transparent 52%),
+    repeating-conic-gradient(#ddcda6 0 18deg, var(--cor-da-ficha) 18deg 60deg);
+  box-shadow: 0 3px 7px rgb(0 0 0 / 0.55);
+  color: var(--letra-de-papel);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ficha[data-valor='100'] {
+  --cor-da-ficha: #2a2422;
+}
+
+.ficha[data-valor='500'] {
+  --cor-da-ficha: #a5751f;
+}
+
+.ficha:disabled {
+  opacity: 0.4;
+}
+
+/* ---------- Avisos soltos ---------- */
+
+.voltar-para-a-mesa {
+  position: absolute;
+  top: calc(var(--topo) + 56px);
+  right: var(--margem);
+}
+
+.dica,
+.faixa-de-conexao {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 48px);
+  padding: 2px 10px;
+  text-align: center;
+  animation: aparecer 0.25s ease-out;
+}
+
+.faixa-de-conexao {
+  top: var(--topo);
+  z-index: 5;
+  border-image: url('../recursos/interface/bloco-vermelho.webp') 18 fill / 9px / 2px 6px stretch;
+  color: #fff3dc;
+  font-weight: 700;
+}
+
+/* Quem chega e quem sai, em cima das minhas cartas: ali não cobrem o rosto de ninguém. */
+.recados {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: max-content;
+  max-width: min(320px, 70vw);
+}
+
+.recados li {
+  padding: 0 8px;
+  animation: aparecer 0.2s ease-out;
+}
+
+/* Cobre o jogo inteiro: a cadeira está em outra aba. */
+.tela-de-aviso {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgb(14 9 6 / 0.88);
+  text-align: center;
+}
+
+.tela-de-aviso h2 {
+  font-size: clamp(32px, 6vw, 50px);
+  line-height: 1.05;
+}
+
+.tela-de-aviso p {
+  max-width: 420px;
+}
+
+.tomate-na-tela {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: url('../recursos/interface/tomate.webp') center / contain no-repeat;
+  animation: tomatada 3.1s ease-in forwards;
+}
+
+@keyframes tomatada {
+  0% {
+    scale: 0.2;
+  }
+  5% {
+    scale: 1.3;
+  }
+  9%,
+  58% {
+    scale: 1.2;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.2 1.34;
+    opacity: 0;
+    translate: 0 9%;
+  }
+}
+
+/* ---------- Folhas de papel: combinações, placar e convite ---------- */
+
+.folha {
+  position: absolute;
+  z-index: 4;
+  padding: 2px 10px 8px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 18px solid transparent;
+  border-image: url('../recursos/interface/papel.webp') 60 fill / 26px / 0 stretch;
+  color: var(--letra-de-papel);
+  scrollbar-color: #8a6b45 transparent;
+  scrollbar-width: thin;
+}
+
+.folha header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.folha h2 {
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.botao-fechar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 24px;
+}
+
+/* Só a lista rola: o título e o botão de fechar ficam sempre à mão. */
+.tabela-de-combinacoes {
+  top: calc(var(--topo) + 170px);
+  left: calc(var(--margem) - 8px);
+  display: flex;
+  flex-direction: column;
+  width: 800px;
+  max-height: calc(100% - var(--topo) - 182px);
+  overflow: hidden;
+}
+
+.tabela-de-combinacoes header {
+  flex: none;
+}
+
+.cartas-na-tabela {
+  --largura-da-carta: 28px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 12px 0 auto;
+}
+
+.cartas-na-tabela p {
+  margin-right: 6px;
+}
+
+.cartas-na-tabela .carta {
+  border-radius: 2px;
+}
+
+.tabela-de-combinacoes .lista {
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #8a6b45 transparent;
+  scrollbar-width: thin;
+}
+
+.tabela-de-combinacoes ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  column-gap: 28px;
+  margin-top: 8px;
+}
+
+.tabela-de-combinacoes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-top: 1px solid rgb(43 29 19 / 0.28);
+}
+
+.tabela-de-combinacoes h3 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.tabela-de-combinacoes h3 span {
+  margin-left: 8px;
+  color: var(--vermelho);
+  font-size: 16px;
+}
+
+.tabela-de-combinacoes li p {
+  font-size: 16px;
+  line-height: 1.05;
+}
+
+.tabela-de-combinacoes li[data-minha='true'] {
+  background: rgb(178 51 34 / 0.13);
+  box-shadow: inset 4px 0 0 var(--vermelho);
+}
+
+.exemplo {
+  --largura-da-carta: 34px;
+  display: flex;
+  gap: 2px;
+}
+
+.exemplo .carta {
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+.placar,
+.convite {
+  top: calc(var(--topo) + 58px);
+  right: calc(var(--margem) - 6px);
+  width: min(430px, calc(100% - 16px));
+  max-height: calc(100% - var(--topo) - 68px - var(--altura-do-painel, 100px) - var(--rodape));
+}
+
+.destaques {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 10px;
+}
+
+.destaques div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.destaques dt::after {
+  content: ':';
+}
+
+.destaques dd {
+  font-weight: 700;
+}
+
+.placar table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.placar :is(th, td) {
+  padding: 4px;
+  border-bottom: 1px solid rgb(43 29 19 / 0.3);
+  font-weight: 400;
+  text-align: right;
+}
+
+.placar th:first-child {
+  text-align: left;
+}
+
+.quem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Foto três por quatro, com o fundo claro do fotógrafo. */
+.quem .foto {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  background: radial-gradient(circle at 40% 35%, #b59f78, #6f5a3e);
+  box-shadow: 0 0 0 2px #f0e4c6, 0 1px 4px 2px rgb(0 0 0 / 0.35);
+}
+
+.placar tbody tr[data-sou-eu='true'] {
+  background: rgb(178 51 34 / 0.12);
+}
+
+.placar td {
+  font-variant-numeric: tabular-nums;
+}
+
+.placar td:last-child {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.placar td[data-tom='ruim'] {
+  color: #98261a;
+}
+
+.placar td[data-tom='bom'] {
+  color: #2d5a34;
+}
+
+.convite {
+  display: grid;
+  gap: 12px;
+}
+
+.convite input {
+  width: 100%;
+  height: 44px;
+  padding: 2px 10px 0;
+  border: 1.5px solid rgb(43 29 19 / 0.55);
+  border-radius: 0;
+  background: rgb(255 250 235 / 0.55);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.botoes-do-convite,
+.confirmar-saida {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.botoes-do-convite .botao {
+  flex: 1;
+}
+
+.confirmar-saida p {
+  width: 100%;
+}
+
+.botao-de-sair {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #98261a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Telas estreitas ---------- */
+
+@media (max-width: 1260px) {
+  .tabela-de-combinacoes {
+    width: min(470px, calc(100% - 2 * var(--margem) + 16px));
+  }
+
+  .tabela-de-combinacoes ol {
+    display: block;
+  }
+
+  .cartas-na-tabela p {
+    display: none;
+  }
+}
+
+/* Notebook com a janela baixa: a tabela inteira cabe sem rolar. */
+@media (min-width: 1261px) and (max-height: 700px) {
+  .tabela-de-combinacoes .lista > p {
+    display: none;
+  }
+
+  .tabela-de-combinacoes li {
+    padding-block: 3px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .rodape {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .meu-canto {
+    justify-content: space-between;
+  }
+
+  .bandeja {
+    right: 0;
+    left: auto;
+  }
+
+  .botao-redondo {
+    width: 72px;
+    min-height: 66px;
+  }
+
+  .botao-redondo .foto,
+  .botao-redondo svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .botao-redondo svg {
+    font-size: 30px;
+  }
+
+  .minhas-cartas {
+    --largura-da-carta: 62px;
+  }
+
+  .meu-balao {
+    bottom: calc(var(--rodape) + 340px);
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  :root {
+    --margem: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+
+  .centro {
+    --largura-da-carta: min(13.6vw, 58px);
+    padding: 0;
+    border-width: 10px 8px;
+  }
+
+  .comunitarias {
+    gap: 4px;
+  }
+
+  .linha-do-centro {
+    gap: 8px;
+    font-size: 17px;
+  }
+
+  .botao-das-opcoes {
+    display: grid;
+    margin-left: auto;
+  }
+
+  .opcoes-da-mesa {
+    display: none;
+    flex-direction: column;
+    margin-top: 4px;
+  }
+
+  .topo[data-aberta='true'] .opcoes-da-mesa {
+    display: flex;
+  }
+
+  .folha {
+    z-index: 6;
+    padding-inline: 2px;
+  }
+
+  .tabela-de-combinacoes {
+    top: calc(var(--topo) + 142px);
+    max-height: calc(100% - var(--topo) - 142px - var(--altura-do-painel, 100px) - var(--rodape));
+  }
+
+  /* Com o painel baixo, as cartas de verdade aparecem na mesa e não precisam se repetir aqui. */
+  .rodape:has([data-minha-vez='false']) .minhas-cartas {
+    display: none;
+  }
+
+  .botoes-das-jogadas .botao {
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+
+  .exemplo {
+    --largura-da-carta: 32px;
+  }
+
+  .aumento {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .atalhos {
+    justify-content: space-between;
+  }
+
+  .aumento input {
+    flex: none;
+  }
+
+  .botao-principal {
+    font-size: 19px;
+  }
+
+  .momento {
+    font-size: 22px;
+  }
+
+  .minha-combinacao {
+    font-size: 18px;
+  }
+
+  .bandeja-de-emotes {
+    width: calc(100vw - 44px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bandeja-de-frases {
+    width: calc(100vw - 44px);
+  }
+
+  .nome strong {
+    font-size: 18px;
+  }
+
+  .nome span,
+  .nome em {
+    font-size: 15px;
+  }
+
+  .provocacao {
+    width: 70px;
+  }
+
+  .dica {
+    top: 27%;
+  }
+}
+
+/* ---------- Celular deitado e janela baixa: cada pixel de altura conta ---------- */
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .centro {
+    --largura-da-carta: 44px;
+    padding: 0;
+    border-width: 8px 12px;
+  }
+
+  .comunitarias {
+    gap: 4px;
+  }
+
+  .linha-do-centro {
+    gap: 10px;
+    margin-top: 2px;
+    font-size: 16px;
+  }
+
+  .botao-de-combinacoes {
+    min-height: 34px;
+    font-size: 15px;
+  }
+
+  .botao-do-topo {
+    width: 40px;
+    height: 40px;
+    font-size: 21px;
+  }
+
+  .rodape {
+    grid-template-columns: 1fr minmax(0, 376px);
+    gap: 10px;
+  }
+
+  .meu-canto {
+    justify-content: start;
+    gap: 8px;
+  }
+
+  .bandeja {
+    right: auto;
+    left: 0;
+  }
+
+  .painel-de-jogo {
+    padding: 0;
+    border-width: 8px 12px;
+  }
+
+  .botoes-das-jogadas .botao {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .botoes-das-jogadas .botao strong {
+    font-size: 19px;
+  }
+
+  .momento {
+    font-size: 19px;
+  }
+
+  .minha-combinacao {
+    display: inline;
+    font-size: 16px;
+  }
+
+  .barra-de-tempo {
+    height: 3px;
+    margin-top: 3px;
+  }
+
+  .jogadas {
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .botao-principal {
+    min-height: 42px;
+    font-size: 17px;
+  }
+
+  .aumento {
+    gap: 8px;
+  }
+
+  .atalhos button {
+    min-height: 32px;
+    padding: 2px 5px 0;
+    font-size: 16px;
+  }
+
+  .aumento input {
+    min-width: 60px;
+    height: 32px;
+  }
+
+  .minhas-cartas {
+    --largura-da-carta: 46px;
+  }
+
+  .minhas-fichas strong {
+    font-size: 21px;
+  }
+
+  .minhas-fichas svg {
+    font-size: 22px;
+  }
+
+  .botao-redondo {
+    width: 58px;
+    min-height: 54px;
+    font-size: 14px;
+  }
+
+  .botao-redondo .foto,
+  .botao-redondo svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .botao-redondo svg {
+    font-size: 23px;
+  }
+
+  .bandeja {
+    gap: 0;
+  }
+
+  .bandeja-de-emotes {
+    grid-template-columns: repeat(3, 94px);
+  }
+
+  .emote {
+    padding: 0 2px 2px;
+    font-size: 15px;
+  }
+
+  .emote .foto {
+    width: 58px;
+    height: 48px;
+  }
+
+  .bandeja-de-frases {
+    width: 300px;
+  }
+
+  .frase {
+    min-height: 40px;
+    padding: 2px 6px;
+    font-size: 16px;
+    line-height: 1.05;
+  }
+
+  .nome strong {
+    font-size: 17px;
+  }
+
+  .nome span,
+  .nome em {
+    font-size: 14px;
+  }
+
+  .aposta {
+    font-size: 15px;
+  }
+
+  .meu-balao {
+    bottom: calc(var(--rodape) + 140px);
+  }
+
+  .recados li {
+    font-size: 16px;
+  }
+
+  .tabela-de-combinacoes {
+    top: calc(var(--topo) + 98px);
+    bottom: 2px;
+    width: min(470px, calc(100% - 376px - 2 * var(--margem)));
+    max-height: none;
+  }
+
+
+  /* Do lado oposto ao painel, para caberem inteiras mesmo na minha vez. */
+  .placar,
+  .convite {
+    top: calc(var(--topo) - 8px);
+    right: auto;
+    left: calc(var(--margem) - 8px);
+    width: min(430px, calc(100% - 376px - 2 * var(--margem)));
+    max-height: calc(100% - var(--topo));
+  }
+
+  .convite {
+    gap: 8px;
+  }
+
+  .voltar-para-a-mesa {
+    top: calc(var(--topo) + 46px);
+  }
+}

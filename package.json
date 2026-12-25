@@ -1,0 +1,21 @@
+{
+  "name": "coiote-manco",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["compartilhado", "servidor", "cliente"],
+  "engines": {
+    "node": ">=22.12 <25"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names servidor,jogo --prefix-colors yellow,cyan \"npm run dev --workspace servidor\" \"npm run dev --workspace cliente\"",
+    "build": "npm run build --workspace cliente && npm run build --workspace servidor",
+    "start": "node servidor/dist/index.js",
+    "test": "npm run test --workspaces",
+    "typecheck": "tsc --noEmit -p compartilhado && tsc --noEmit -p servidor && tsc --noEmit -p cliente"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.7",
+    "typescript": "6.0.3"
+  }
+}
