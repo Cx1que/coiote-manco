@@ -56,7 +56,7 @@ export function PainelDeJogo({ mesa, eu, minhaCombinacao, aviso, enviar, botaoDe
  * de papel pararem logo em cima.
  */
 function useEspacoDoPainel(): (elemento: HTMLElement | null) => (() => void) | undefined {
-  const registrarObstaculo = useObstaculo();
+  const registrarObstaculo = useObstaculo('embaixo');
   return useCallback(
     (elemento: HTMLElement | null) => {
       const interfaceDoJogo = elemento?.closest<HTMLElement>('.interface');

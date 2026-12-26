@@ -24,7 +24,7 @@ beforeAll(async () => {
   writeFileSync(join(pastaDoJogo, 'assets/jogo-abc123.js'), CODIGO_DO_JOGO);
   writeFileSync(join(pastaDoJogo, 'assets/jogo-abc123.js.br'), brotliCompressSync(CODIGO_DO_JOGO));
   writeFileSync(join(pastaDoJogo, 'assets/jogo-abc123.js.gz'), gzipSync(CODIGO_DO_JOGO));
-  writeFileSync(join(pastaDoJogo, 'assets/salao-abc123.bin'), Buffer.from([1, 2, 3, 4]));
+  writeFileSync(join(pastaDoJogo, 'assets/letra-abc123.woff2'), Buffer.from([1, 2, 3, 4]));
   writeFileSync(join(pastaDoJogo, 'assets/baralho-abc123.webp'), Buffer.from([5, 6]));
   writeFileSync(join(pastaDoJogo, 'segredo.env'), 'NAO=SERVIR');
   servidor = criarServidor(pastaDoJogo);
@@ -203,7 +203,7 @@ describe('páginas', () => {
   });
 
   it.each([
-    ['/assets/salao-abc123.bin', 'application/octet-stream', [1, 2, 3, 4]],
+    ['/assets/letra-abc123.woff2', 'font/woff2', [1, 2, 3, 4]],
     ['/assets/baralho-abc123.webp', 'image/webp', [5, 6]],
   ])('entrega %s como %s', async (caminho, tipo, conteudo) => {
     const { cabecalhos, corpo } = await pedir(caminho, 'GET', { 'accept-encoding': 'gzip, br' });

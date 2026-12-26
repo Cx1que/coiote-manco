@@ -3,19 +3,20 @@
 .letreiro {
   position: absolute;
   top: calc(var(--topo) + 4px);
-  left: calc(var(--margem) + 6px);
-  text-shadow: 0 2px 14px rgb(0 0 0 / 0.8);
+  left: calc(var(--margem) + 4px);
 }
 
 .letreiro h1 {
-  font-size: clamp(36px, 5.4vw, 72px);
-  line-height: 0.95;
+  font-size: clamp(40px, 5.6vw, 76px);
+  line-height: 0.98;
 }
 
 .letreiro p {
-  margin-top: 4px;
-  color: var(--osso-apagado);
-  font-size: clamp(17px, 1.7vw, 22px);
+  margin-top: 6px;
+  color: var(--papel);
+  font-size: clamp(18px, 1.7vw, 23px);
+  font-weight: 700;
+  text-shadow: 0 2px 0 var(--tinta), 0 0 3px var(--tinta), 0 0 3px var(--tinta);
 }
 
 /* ---------- Editor: embaixo no celular de pé, do lado nas outras telas ---------- */
@@ -26,18 +27,24 @@
   bottom: 0;
   left: 0;
   display: grid;
-  gap: 10px;
-  padding: 2px 4px var(--rodape);
-  border: 14px solid transparent;
-  border-bottom-width: 0;
-  border-image: url('../recursos/interface/tinta-lateral.webp') 40 70 0 fill / 18px 30px 0 / 6px 20px 0 stretch;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  padding: 14px 14px calc(var(--rodape) + 2px);
+  border-top: 4px solid var(--tinta);
+  background: var(--tabuas);
+  box-shadow: inset 0 4px 0 rgb(255 205 140 / 0.35);
+  color: var(--texto-na-tabua);
 }
 
 .linha-do-nome {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 12px;
+  gap: 4px 10px;
+}
+
+.linha-do-nome label {
+  font-weight: 700;
 }
 
 .linha-do-nome .campo {
@@ -46,93 +53,105 @@
 }
 
 .linha-do-nome .campo[aria-invalid='true'] {
-  border-bottom-color: var(--vermelho-claro);
+  background: #ffe0d2;
+  box-shadow: inset 0 3px 0 #f0a48c;
 }
 
 .linha-do-nome [role='alert'] {
   grid-column: 1 / -1;
-  color: var(--vermelho-claro);
+  color: var(--ouro);
   font-weight: 700;
 }
 
 .botao-com-icone {
-  gap: 9px;
+  gap: 8px;
 }
 
+/* Abas de fichário: a escolhida é da cor do papel onde ficam as opções. */
 .abas {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid rgb(238 227 201 / 0.3);
+  margin-bottom: -14px;
 }
 
 .abas button {
+  flex: 1 1 auto;
   min-height: 42px;
   padding: 2px 0 0;
-  border: 0;
-  border-bottom: 3px solid transparent;
+  border: 3px solid transparent;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
   background: none;
-  color: var(--osso-apagado);
-  font-size: 18px;
+  color: var(--texto-na-tabua);
+  font-size: min(18px, 4.4vw);
 }
 
 .abas button[aria-selected='true'] {
-  border-bottom-color: var(--vermelho-claro);
-  color: var(--osso);
+  position: relative;
+  z-index: 1;
+  margin-bottom: -3px;
+  padding-bottom: 3px;
+  border-color: var(--tinta);
+  background: var(--papel);
+  color: var(--tinta);
   font-weight: 700;
 }
 
 .opcoes {
   display: grid;
   align-content: start;
-  gap: 14px;
-  min-height: 150px;
+  gap: 13px;
+  min-height: 172px;
+  padding: 12px 10px;
+  border: var(--traco);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
 }
 
 .modelos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 7px;
 }
 
 .modelos button {
   min-height: 42px;
-  padding: 2px 4px 0;
-  border: 6px solid transparent;
-  border-image: url('../recursos/interface/bloco-vazio.webp') 18 fill / 8px / 0 stretch;
-  background: none;
+  padding: 1px 2px 0;
+  border: 2.5px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--papel-apagado);
   line-height: 1;
 }
 
 .modelos button[aria-pressed='true'] {
-  border-image-source: url('../recursos/interface/bloco-claro.webp');
-  color: var(--letra-de-papel);
+  background: var(--ouro);
+  box-shadow: inset 0 -4px 0 var(--ouro-na-sombra);
   font-weight: 700;
 }
 
 .cores {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
 }
 
-/* Amostras de tecido e de couro, com um filete de luz em cima. */
 .cores button {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: 0;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(0 0 0 / 0.5);
+  border: var(--traco);
+  border-radius: 50%;
 }
 
 .cores button[aria-pressed='true'] {
-  outline: 3px solid var(--osso);
-  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--tinta);
 }
 
 .linha-de-entrada {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: 11px;
 }
 
 .escolha-da-mesa {
@@ -161,7 +180,7 @@
 }
 
 .escolha-da-mesa small {
-  color: var(--osso-apagado);
+  color: var(--texto-fraco-na-tabua);
   font-size: 17px;
 }
 
@@ -175,54 +194,89 @@
   font-size: 34px;
 }
 
-/* Com largura de sobra, o editor vira uma coluna do lado do personagem. */
+/* Celular baixo: o personagem precisa de um pedaço da tela para aparecer. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .letreiro h1 {
+    font-size: 32px;
+  }
+
+  .letreiro p {
+    display: none;
+  }
+
+  .editor {
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .opcoes {
+    gap: 10px;
+    min-height: 160px;
+    padding: 9px;
+  }
+}
+
+/* Com largura de sobra, o editor vira uma tábua pendurada do lado do personagem. */
 @media (min-width: 820px), (min-width: 600px) and (orientation: landscape) {
   .editor {
     top: 50%;
     right: 26px;
     bottom: auto;
     left: auto;
-    gap: 18px;
+    gap: 16px;
     width: min(440px, 50vw);
     max-height: calc(100% - 24px);
-    padding: 8px 10px;
-    border-width: 16px 14px;
-    border-image: url('../recursos/interface/tinta-lateral.webp') 40 70 fill / 22px 40px / 8px 22px stretch;
+    padding: 20px 18px;
+    border: 4px solid var(--tinta);
+    border-radius: 20px;
+    box-shadow: inset 0 4px 0 rgb(255 205 140 / 0.35), 0 7px 0 rgb(42 22 20 / 0.6);
     overflow: hidden auto;
     transform: translateY(-50%);
     scrollbar-width: none;
   }
 
+  .abas {
+    margin-bottom: -19px;
+  }
+
   .opcoes {
-    min-height: 208px;
+    min-height: 226px;
   }
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
   .editor {
     gap: 7px;
-    padding: 5px 4px 0;
-    border-width: 8px 10px 10px;
+    padding: 9px 12px 10px;
+  }
+
+  .abas {
+    margin-bottom: -10px;
   }
 
   .opcoes {
     gap: 8px;
-    min-height: 132px;
+    min-height: 138px;
+    padding: 8px;
   }
 
   .abas button {
-    min-height: 34px;
+    min-height: 33px;
     font-size: 16px;
   }
 
   .modelos {
     grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    gap: 5px;
   }
 
   .modelos button {
     min-height: 34px;
     font-size: 15px;
+  }
+
+  .cores {
+    gap: 7px;
   }
 
   .cores button {
@@ -250,5 +304,9 @@
 
   .letreiro h1 {
     font-size: 34px;
+  }
+
+  .letreiro p {
+    font-size: 16px;
   }
 }

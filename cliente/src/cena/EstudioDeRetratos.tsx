@@ -1,7 +1,8 @@
 import type { Aparencia, Emote } from '@coiote/compartilhado';
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { DirectionalLight, PerspectiveCamera, PointLight, Scene, SpotLight, Vector2, Vector3, type WebGLRenderer } from 'three';
+import { useMemo, useRef, useState } from 'react';
+import { PerspectiveCamera, Scene, Vector2, Vector3, type WebGLRenderer } from 'three';
+import { ambiente } from './desenho/tinta';
 import type { Lugar } from './disposicao';
 import { ControleDoPersonagem } from './personagem/ControleDoPersonagem';
 import { Personagem } from './personagem/Personagem';
@@ -38,10 +39,9 @@ interface PropriedadesDoEstudio {
 /** Fotografa os personagens um de cada vez, longe da cena, para usar as fotos na interface. */
 export function EstudioDeRetratos({ pedidos, aoRevelar }: PropriedadesDoEstudio) {
   const [chavesProntas, setChavesProntas] = useState<ReadonlySet<string>>(new Set());
-  const cena = useMemo(criarCenaDoEstudio, []);
+  const cena = useMemo(() => new Scene(), []);
   const camera = useMemo(() => new PerspectiveCamera(30, 1, 0.1, 10), []);
   const maquina = useThree((estado) => estado.gl);
-  const cenaDoJogo = useThree((estado) => estado.scene);
   const pedidoAtual = pedidos.find((pedido) => !chavesProntas.has(pedido.chave));
 
   if (!pedidoAtual) return null;
@@ -50,8 +50,6 @@ export function EstudioDeRetratos({ pedidos, aoRevelar }: PropriedadesDoEstudio)
       key={pedidoAtual.chave}
       pedido={pedidoAtual}
       aoFicarPronta={() => {
-        cena.environment = cenaDoJogo.environment;
-        cena.environmentIntensity = cenaDoJogo.environmentIntensity;
         enquadrarPose(camera, pedidoAtual.emote);
         aoRevelar(pedidoAtual.chave, fotografar(maquina, cena, camera));
         setChavesProntas((anteriores) => new Set(anteriores).add(pedidoAtual.chave));
@@ -63,15 +61,11 @@ export function EstudioDeRetratos({ pedidos, aoRevelar }: PropriedadesDoEstudio)
 
 function Pose({ pedido, aoFicarPronta }: { pedido: PedidoDeRetrato; aoFicarPronta: () => void }) {
   const controle = useMemo(() => new ControleDoPersonagem(), []);
-  const quadros = useRef<number | null>(null);
-  const comecarAContar = useCallback(() => {
-    quadros.current = 0;
-  }, []);
+  const quadros = useRef(0);
   const { emote } = pedido;
 
   useFrame(() => {
     if (emote) controle.animacao = { nome: emote, inicio: relogio.agora() - MOMENTO_DO_EMOTE[emote], alvo: emote === 'apontar' ? ALVO_DO_DEDO : null };
-    if (quadros.current === null) return;
     quadros.current++;
     if (quadros.current === QUADROS_PARA_POSAR) aoFicarPronta();
   });
@@ -81,32 +75,14 @@ function Pose({ pedido, aoFicarPronta }: { pedido: PedidoDeRetrato; aoFicarPront
       traje={pedido.usaBarril ? 'barril' : undefined}
       lugar={LUGAR_DA_POSE}
       controle={controle}
-      aoAparecer={comecarAContar}
       retrato
     />
   );
 }
 
-/**
- * Estúdio de fotógrafo: uma janela grande de um lado e o contraluz do outro. São os mesmos três
- * tipos de luz da cena, para a placa de vídeo não precisar preparar os materiais de novo.
- */
-function criarCenaDoEstudio(): Scene {
-  const cena = new Scene();
-  const janela = new SpotLight('#ffe6c6', 26, 0, 0.7, 1, 2);
-  janela.position.set(-1.1, 2, 2.1);
-  janela.target.position.set(0, 1.1, 0);
-  janela.castShadow = true;
-  janela.shadow.mapSize.setScalar(1024);
-  janela.shadow.bias = -0.0005;
-  janela.shadow.normalBias = 0.003;
-  const rebatedor = new PointLight('#ffcf9d', 2.6);
-  rebatedor.position.set(1.1, 1, 1.5);
-  const contraluz = new DirectionalLight('#b9c8de', 1.1);
-  contraluz.position.set(1.6, 1.8, -1.6);
-  cena.add(janela, janela.target, rebatedor, contraluz);
-  return cena;
-}
+/** No estúdio, o lampião fica na frente da pessoa, um pouco para o lado. */
+const LAMPIAO_DO_ESTUDIO = new Vector3(-1.2, 2.6, 2.4);
+const lampiaoDaCena = new Vector3();
 
 const tamanhoDaTela = new Vector2();
 
@@ -122,7 +98,10 @@ function fotografar(maquina: WebGLRenderer, cena: Scene, camera: PerspectiveCame
   maquina.setScissorTest(true);
   maquina.setClearColor(0x000000, 0);
   maquina.clear();
+  lampiaoDaCena.copy(ambiente.lampiao.value);
+  ambiente.lampiao.value.copy(LAMPIAO_DO_ESTUDIO);
   maquina.render(cena, camera);
+  ambiente.lampiao.value.copy(lampiaoDaCena);
   const nitidez = maquina.getPixelRatio();
   const foto = Object.assign(document.createElement('canvas'), { width: TAMANHO_DO_RETRATO, height: TAMANHO_DO_RETRATO });
   const tela = maquina.domElement;

@@ -1,8 +1,8 @@
 # Coiote Manco
 
-Pôquer Texas Hold'em em 3D, num saloon do velho oeste, para 3 a 5 amigos. Cada pessoa monta um personagem,
-senta à mesa em primeira pessoa e joga enquanto provoca os outros. Os amigos entram por um link, sem criar
-conta.
+Pôquer Texas Hold'em em 3D, num saloon de desenho animado do velho oeste, para 3 a 5 amigos. Cada pessoa
+monta um personagem, senta à mesa em primeira pessoa e joga enquanto provoca os outros. Os amigos entram por
+um link, sem criar conta, no celular ou no computador.
 
 Para colocar na internet, siga o [COLOCAR-NO-AR.md](COLOCAR-NO-AR.md).
 
@@ -43,11 +43,27 @@ convite funciona nos outros aparelhos.
 | `servidor/src/Salao.ts` | Todas as mesas abertas, cada uma com o seu código. |
 | `servidor/src/lerMensagem.ts` | Confere tudo o que chega da rede antes de usar. |
 | `cliente/src/conexao` | Conversa com o servidor, volta sozinha quando cai e monta o convite. |
-| `cliente/src/cena` | Saloon, mesa, cartas, fichas, câmera, luz e efeitos (React Three Fiber). |
-| `cliente/src/cena/personagem` | Montagem dos personagens; em `poses.ts`, os emotes, as reações e os gestos. |
+| `cliente/src/cena` | Mesa, cartas, fichas, câmera e efeitos (React Three Fiber). |
+| `cliente/src/cena/desenho` | O traço do jogo: as formas, como elas viram uma malha só e a tinta que pinta tudo. |
+| `cliente/src/cena/saloon` | Paredes, balcão, móveis e cartazes. |
+| `cliente/src/cena/personagem` | Rostos, cabelos, barbas, roupas e chapéus; em `poses.ts`, os emotes, as reações e os gestos. |
 | `cliente/src/interface` | Cartas do canto, tabela de combinações, botões, placar, convite e editor de personagem. |
 | `cliente/src/som` | Efeitos e a música, tocados por instrumentos feitos em código. |
-| `cliente/src/recursos` | Malhas (`.bin`) e texturas (`.webp`) do saloon, dos personagens e das cartas. |
+| `cliente/src/recursos` | As duas únicas imagens do jogo: o baralho e as placas da parede. |
+
+## Por que ele roda em celular simples
+
+- **Quase tudo é desenhado em código.** Personagens, móveis, fichas e copos são montados com formas simples
+  quando a página abre. O jogo inteiro baixa menos de 1 MB.
+- **Uma tinta só** (`desenho/tinta.ts`). A luz tem três degraus, como em desenho animado, e o contorno já faz
+  parte da malha. Não há sombra calculada, reflexo nem filtro na tela inteira.
+- **Poucos desenhos por quadro.** Cada personagem é um corpo e um rosto, as 52 cartas saem juntas e o saloon
+  parado é uma malha só (`juntarPecas`).
+- **Ritmo controlado** (`QualidadeAutomatica.tsx`). O jogo para nos 60 quadros por segundo, mesmo em tela de
+  120, e baixa a nitidez sozinho se o aparelho não acompanhar.
+
+Para mexer no visual: as cores que a pessoa escolhe ficam em `compartilhado/src/personagem.ts`; as roupas, em
+`personagem/roupas.ts`; os móveis, em `saloon/objetos.ts`.
 
 ## Como o multiplayer funciona
 
@@ -72,7 +88,5 @@ convite funciona nos outros aparelhos.
 
 ## De onde vieram as peças
 
-- Os corpos, os rostos e parte dos cabelos e das roupas partem dos dados do
-  [MakeHuman](http://www.makehumancommunity.org/), que são de domínio público (CC0). O saloon, as cartas, os
-  chapéus, as barbas, os quadros e os sons foram feitos para este jogo.
+- Os personagens, o saloon, o baralho, os cartazes e os sons foram feitos para este jogo.
 - As letras são Rye e Rokkitt, com a licença aberta SIL OFL 1.1.

@@ -1,7 +1,7 @@
 import { Matrix4, Quaternion, Vector3, type Bone } from 'three';
 import type { Boneco } from './Boneco';
 import { Dedos, type FormatoDaMao } from './dedos';
-import type { Junta, Lado } from './esqueleto';
+import { REPOUSO, type Junta, type Lado } from './esqueleto';
 
 /** Posição e giro de um osso no espaço do personagem. */
 export interface Transformacao {
@@ -20,15 +20,6 @@ function giroDaBase(destino: Quaternion, direcao: Vector3, referencia: Vector3):
   return destino.setFromRotationMatrix(base.makeBasis(eixoX, direcao, eixoZ));
 }
 
-const IDENTIDADE = new Quaternion();
-
-/** Separa de um giro a parte que torce em volta do eixo. */
-function torcaoEmVolta(destino: Quaternion, giro: Quaternion, eixo: Vector3): Quaternion {
-  const projecao = giro.x * eixo.x + giro.y * eixo.y + giro.z * eixo.z;
-  destino.set(eixo.x * projecao, eixo.y * projecao, eixo.z * projecao, giro.w);
-  return destino.lengthSq() < 1e-8 ? destino.identity() : destino.normalize();
-}
-
 const ombro = new Vector3();
 const direcaoAteAMao = new Vector3();
 const paraOndeOCotoveloDobra = new Vector3();
@@ -42,16 +33,11 @@ const giroDoBraco = new Quaternion();
 const giroDoAntebraco = new Quaternion();
 const giroDaMao = new Quaternion();
 const giroLocal = new Quaternion();
-const torcao = new Quaternion();
 const auxiliar = new Quaternion();
-const giroAuxiliar = new Quaternion();
 
 const PARA_CIMA = new Vector3(0, 1, 0);
 
-/**
- * Um braço inteiro: dado onde o pulso precisa chegar e como a mão fica, descobre o cotovelo
- * e reparte a torção pelo antebraço, como em um braço de verdade.
- */
+/** Um braço inteiro: dado onde o pulso precisa chegar e como a mão fica, descobre o cotovelo. */
 export class Braco {
   private readonly dedos: Dedos;
   private readonly comprimentoDoBraco: number;
@@ -64,7 +50,7 @@ export class Braco {
     private readonly boneco: Boneco,
     private readonly lado: Lado,
   ) {
-    const lugar = (junta: string) => boneco.repouso[`${junta}${lado}` as Junta];
+    const lugar = (junta: string) => REPOUSO[`${junta}${lado}` as Junta];
     const direcao = (de: string, ate: string) => new Vector3().subVectors(lugar(ate), lugar(de));
     const braco = direcao('braco', 'antebraco');
     const antebraco = direcao('antebraco', 'mao');
@@ -90,7 +76,7 @@ export class Braco {
     this.dedos = new Dedos(boneco, lado, dedos, dorso);
   }
 
-  private osso(junta: 'clavicula' | 'braco' | 'bracoTorcao' | 'antebraco' | 'antebracoTorcao' | 'mao'): Bone {
+  private osso(junta: 'clavicula' | 'braco' | 'antebraco' | 'mao'): Bone {
     return this.boneco.ossos[`${junta}${this.lado}`];
   }
 
@@ -125,18 +111,9 @@ export class Braco {
     direcaoAteAMao.copy(paraOndeOsDedosApontam).normalize();
     giroDaBase(giroDaMao, direcaoAteAMao, dorso).multiply(repouso.baseDaMao);
 
-    // O ombro torce só um pouco; o resto da torção acontece no meio do braço.
-    giroLocal.copy(giroDaClavicula).invert().multiply(giroDoBraco);
-    torcaoEmVolta(torcao, giroLocal, repouso.braco);
-    const semTorcao = auxiliar.copy(torcao).invert().premultiply(giroLocal);
-    this.osso('braco').quaternion.copy(semTorcao).multiply(giroAuxiliar.copy(IDENTIDADE).slerp(torcao, 0.35));
-    this.osso('bracoTorcao').quaternion.copy(this.osso('braco').quaternion).invert().multiply(giroLocal);
-
-    const giroDoOssoDoBraco = giroAuxiliar.copy(giroDaClavicula).multiply(this.osso('braco').quaternion);
-    this.osso('antebraco').quaternion.copy(giroDoOssoDoBraco).invert().multiply(giroDoAntebraco);
+    this.osso('braco').quaternion.copy(giroDaClavicula).invert().multiply(giroDoBraco);
+    this.osso('antebraco').quaternion.copy(giroDoBraco).invert().multiply(giroDoAntebraco);
     this.osso('mao').quaternion.copy(giroDoAntebraco).invert().multiply(giroDaMao);
-    torcaoEmVolta(torcao, this.osso('mao').quaternion, repouso.antebraco);
-    this.osso('antebracoTorcao').quaternion.copy(IDENTIDADE).slerp(torcao, 0.55);
 
     this.dedos.mover(formato, segundos);
     mao.posicao.copy(pulsoAlcancado);
@@ -145,7 +122,7 @@ export class Braco {
 
   /** Mão levantada puxa o ombro junto. */
   private moverClavicula(peito: Transformacao, pulso: Vector3): void {
-    const lugarDoOmbro = this.boneco.repouso[`braco${this.lado}`];
+    const lugarDoOmbro = REPOUSO[`braco${this.lado}`];
     const subida = Math.min(1, Math.max(0, (pulso.y - lugarDoOmbro.y + 0.12) / 0.5));
     const avanco = Math.min(1, Math.max(0, (pulso.z - 0.42) / 0.25));
     auxiliar.setFromAxisAngle(eixoX.set(0, 0, 1), this.sinal * subida * 0.3);

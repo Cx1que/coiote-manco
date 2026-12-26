@@ -3,23 +3,23 @@ import type { Sorteio } from './baralho';
 export const ROSTOS = ['calejado', 'jovem', 'bonachao', 'velho', 'moca', 'dona'] as const;
 export type Rosto = (typeof ROSTOS)[number];
 
-export const TONS_DE_PELE = ['#e9b99a', '#d59f7a', '#bb7f58', '#96603d', '#7b4e34', '#5c3a2a'] as const;
+export const TONS_DE_PELE = ['#ffd9b8', '#f2b98a', '#d99a66', '#b57445', '#875232', '#5d3725'] as const;
 
 export const CABELOS = ['careca', 'curto', 'penteado', 'comprido', 'trancas', 'coque', 'crespo'] as const;
 export type Cabelo = (typeof CABELOS)[number];
-export const CORES_DE_CABELO = ['#1d1613', '#3b2417', '#6b4022', '#8f4a22', '#b08a4e', '#8b857b', '#d8d2c4'] as const;
+export const CORES_DE_CABELO = ['#2b1d1a', '#5a3322', '#8a4b26', '#c8622a', '#e8b34a', '#9a938c', '#efe7d6'] as const;
 
 export const BARBAS = ['nenhuma', 'porFazer', 'bigode', 'cavanhaque', 'cheia', 'longa'] as const;
 export type Barba = (typeof BARBAS)[number];
 
 export const ROUPAS = ['colete', 'sobretudo', 'poncho', 'jogador', 'xerife', 'vestido'] as const;
 export type Roupa = (typeof ROUPAS)[number];
-/** Tinturas da época, já desbotadas de sol e poeira. */
-export const CORES_DE_ROUPA = ['#6e2620', '#2d3d55', '#33473a', '#8a6326', '#5a3a24', '#25211f', '#6c665c', '#7a4a3a'] as const;
+/** Cores vivas, de história em quadrinhos. */
+export const CORES_DE_ROUPA = ['#c23b2e', '#2f6aa3', '#3c8a55', '#e0a12f', '#8a5432', '#3b3038', '#d8c7a4', '#7b4a8f'] as const;
 
 export const CHAPEUS = ['nenhum', 'vaqueiro', 'abaReta', 'surrado', 'coco', 'cartola', 'sombrero'] as const;
 export type Chapeu = (typeof CHAPEUS)[number];
-export const CORES_DE_CHAPEU = ['#4a2f1d', '#1e1a18', '#a08258', '#6b5a48', '#3c4038', '#7d3b28'] as const;
+export const CORES_DE_CHAPEU = ['#7a4a2b', '#3a2d30', '#dcb473', '#9a7a5c', '#4f6b57', '#b0452f'] as const;
 
 export const ACESSORIOS = ['nenhum', 'lenco', 'oculos', 'tapaOlho', 'palito'] as const;
 export type Acessorio = (typeof ACESSORIOS)[number];

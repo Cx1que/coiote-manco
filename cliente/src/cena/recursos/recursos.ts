@@ -1,7 +1,6 @@
-import { NoColorSpace, SRGBColorSpace, Texture, TextureLoader } from 'three';
-import { Pacote } from './Pacote';
+import { NoColorSpace, TextureLoader, type Texture } from 'three';
 
-const ENDERECOS = import.meta.glob<string>(['../../recursos/**/*.{bin,webp}', '!../../recursos/interface/*'], { query: '?url', import: 'default', eager: true });
+const ENDERECOS = import.meta.glob<string>('../../recursos/*.webp', { query: '?url', import: 'default', eager: true });
 
 function enderecoDe(caminho: string): string {
   const endereco = ENDERECOS[`../../recursos/${caminho}`];
@@ -12,7 +11,8 @@ function enderecoDe(caminho: string): string {
 /** Quantos arquivos já chegaram e se algum foi dado como perdido, para a tela de abertura. */
 export const andamento = { pedidos: 0, prontos: 0, perdeuArquivo: false };
 
-const guardados = new Map<string, Promise<unknown>>();
+const guardadas = new Map<string, Promise<Texture>>();
+const carregador = new TextureLoader();
 
 /** Quanto esperar antes de insistir, quando a internet falha no meio do caminho. */
 const ESPERAS_ENTRE_TENTATIVAS = [1000, 2000, 4000, 8000];
@@ -28,44 +28,27 @@ async function buscarInsistindo<Recurso>(buscar: () => Promise<Recurso>): Promis
   return buscar();
 }
 
-/** Cada arquivo é buscado uma vez; se nem insistindo ele vier, o próximo pedido começa de novo. */
-function buscarUmaVez<Recurso>(caminho: string, buscar: (endereco: string) => Promise<Recurso>): Promise<Recurso> {
-  const guardado = guardados.get(caminho) as Promise<Recurso> | undefined;
-  if (guardado) return guardado;
+/** Cada imagem é buscada uma vez; se nem insistindo ela vier, o próximo pedido começa de novo. */
+export function carregarTextura(caminho: string): Promise<Texture> {
+  const guardada = guardadas.get(caminho);
+  if (guardada) return guardada;
   andamento.pedidos++;
   const endereco = enderecoDe(caminho);
-  const pedido = buscarInsistindo(() => buscar(endereco)).then(
-    (recurso) => {
+  const pedido = buscarInsistindo(() => carregador.loadAsync(endereco)).then(
+    (textura) => {
       andamento.prontos++;
-      return recurso;
+      // As cores da imagem vão para a tela como foram pintadas, sem conversão.
+      textura.colorSpace = NoColorSpace;
+      textura.anisotropy = 4;
+      return textura;
     },
     (erro: unknown) => {
       andamento.pedidos--;
       andamento.perdeuArquivo = true;
-      guardados.delete(caminho);
+      guardadas.delete(caminho);
       throw erro;
     },
   );
-  guardados.set(caminho, pedido);
+  guardadas.set(caminho, pedido);
   return pedido;
-}
-
-export function carregarPacote<Meta>(caminho: string): Promise<Pacote<Meta>> {
-  return buscarUmaVez(caminho, async (endereco) => {
-    const resposta = await fetch(endereco);
-    if (!resposta.ok) throw new Error(`Não foi possível baixar "${caminho}" (${resposta.status}).`);
-    return new Pacote<Meta>(await resposta.arrayBuffer());
-  });
-}
-
-const carregador = new TextureLoader();
-
-/** `cor` para imagens que aparecem na tela; sem ele, para mapas de relevo. */
-export function carregarTextura(caminho: string, uso: 'cor' | 'relevo' = 'cor'): Promise<Texture> {
-  return buscarUmaVez(caminho, async (endereco) => {
-    const textura = await carregador.loadAsync(endereco);
-    textura.colorSpace = uso === 'cor' ? SRGBColorSpace : NoColorSpace;
-    textura.anisotropy = 4;
-    return textura;
-  });
 }

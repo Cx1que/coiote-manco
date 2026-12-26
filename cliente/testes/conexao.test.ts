@@ -13,8 +13,8 @@ import { ConexaoComAMesa, type EventoDaConexao } from '../src/conexao/ConexaoCom
 
 const CODIGO = 'espora-1234';
 const APARENCIA: Aparencia = {
-  rosto: 'jovem', tomDePele: '#d59f7a', cabelo: 'curto', corDoCabelo: '#1d1613', barba: 'nenhuma',
-  roupa: 'colete', corDaRoupa: '#6e2620', chapeu: 'vaqueiro', corDoChapeu: '#4a2f1d', acessorio: 'nenhum',
+  rosto: 'jovem', tomDePele: '#f2b98a', cabelo: 'curto', corDoCabelo: '#2b1d1a', barba: 'nenhuma',
+  roupa: 'colete', corDaRoupa: '#c23b2e', chapeu: 'vaqueiro', corDoChapeu: '#7a4a2b', acessorio: 'nenhum',
 };
 
 /** Soquete de mentira: o teste faz o papel do servidor. */

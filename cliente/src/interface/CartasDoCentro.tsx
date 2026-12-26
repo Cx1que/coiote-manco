@@ -17,7 +17,7 @@ interface PropriedadesDoCentro {
 
 /** As cartas comunitárias sempre à vista, no canto de cima, para qualquer lado que a pessoa olhe. */
 export function CartasDoCentro({ mesa, combinacao, tabelaAberta, aoAlternarTabela }: PropriedadesDoCentro) {
-  const obstaculoRef = useObstaculo();
+  const obstaculoRef = useObstaculo('emCima');
   const contam = cartasQueContam(combinacao);
   return (
     <section ref={obstaculoRef} className="centro" aria-label="Cartas comunitárias">

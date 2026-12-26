@@ -4,36 +4,49 @@
   font-display: swap;
   src: url('@fontsource/rye/files/rye-latin-400-normal.woff2') format('woff2');
 }
+/* Letra fina some no meio do desenho: o texto comum já é meio negrito e o negrito, extra. */
 @font-face {
   font-family: 'Rokkitt';
   font-weight: 400;
   font-display: swap;
-  src: url('@fontsource/rokkitt/files/rokkitt-latin-400-normal.woff2') format('woff2');
+  src: url('@fontsource/rokkitt/files/rokkitt-latin-600-normal.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Rokkitt';
   font-weight: 700;
   font-display: swap;
-  src: url('@fontsource/rokkitt/files/rokkitt-latin-700-normal.woff2') format('woff2');
+  src: url('@fontsource/rokkitt/files/rokkitt-latin-800-normal.woff2') format('woff2');
 }
 
 /*
- * Tinta passada com pincel seco por cima da cena, letras de cartaz em papel velho e dois acentos:
- * o vermelho dos avisos e o latão do dinheiro. Nada de caixas arredondadas: quem dá a forma são
- * as beiradas falhadas das imagens em recursos/interface.
+ * A interface é feita das mesmas coisas que o saloon: tábuas com contorno grosso, papel creme e
+ * botões de peça de madeira, que afundam quando são apertados. Só cor chapada, sem imagem, sem
+ * desfoque e sem transparência em cima da cena, para não pesar no celular.
  */
 :root {
-  color-scheme: dark;
-  --tinta: #120d0a;
-  --osso: #eee3c9;
-  --osso-apagado: #bfae8c;
-  --latao: #dcae5c;
-  --vermelho: #b23322;
-  --vermelho-claro: #ec7a62;
-  --letra-de-papel: #2b1d13;
-  --margem: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
-  --topo: max(14px, env(safe-area-inset-top));
-  --rodape: max(14px, env(safe-area-inset-bottom));
+  color-scheme: light;
+  --tinta: #2a1614;
+  --papel: #fff3d6;
+  --papel-na-sombra: #ecd2a0;
+  --papel-apagado: #f3d9a8;
+  --ouro: #f8c843;
+  --ouro-na-sombra: #d9982a;
+  --vermelho: #d8412f;
+  --vermelho-na-sombra: #a42a22;
+  --turquesa: #3b9a92;
+  --verde: #2f7a4d;
+  --tabua: #9a5632;
+  --texto-na-tabua: #fff3d6;
+  --texto-fraco-na-tabua: #f1cf9c;
+  --traco: 3px solid var(--tinta);
+  /* As emendas das tábuas só aparecem nas beiradas, para não riscar o que está escrito. */
+  --tabuas:
+    linear-gradient(var(--tabua) 0 0) center / calc(100% - 22px) 100% no-repeat,
+    repeating-linear-gradient(transparent 0 43px, rgb(42 22 20 / 0.45) 43px 46px),
+    var(--tabua);
+  --margem: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --topo: max(12px, env(safe-area-inset-top));
+  --rodape: max(12px, env(safe-area-inset-bottom));
 }
 
 * {
@@ -49,8 +62,8 @@ body,
 body {
   margin: 0;
   overflow: hidden;
-  background: var(--tinta);
-  color: var(--osso);
+  background: #54281f;
+  color: var(--tinta);
   font: 400 19px/1.2 Rokkitt, Rockwell, 'Roboto Slab', Georgia, serif;
   user-select: none;
   -webkit-user-select: none;
@@ -95,23 +108,26 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--latao);
+  outline: 3px solid var(--turquesa);
   outline-offset: 2px;
 }
 
-/* ---------- Botões: blocos de tipografia ---------- */
+/* ---------- Botões: peças que afundam ---------- */
 
 .botao {
+  --cor: var(--papel);
+  --cor-na-sombra: var(--papel-na-sombra);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 2px 16px 0;
-  border: 7px solid transparent;
-  border-image: url('../recursos/interface/bloco-vazio.webp') 18 fill / 9px / 0 stretch;
-  background: none;
-  color: var(--osso);
+  padding: 2px 14px 5px;
+  border: var(--traco);
+  border-radius: 13px;
+  background: var(--cor);
+  box-shadow: inset 0 -4px 0 var(--cor-na-sombra), 0 3px 0 var(--tinta);
+  color: var(--tinta);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -121,72 +137,77 @@ button:disabled {
   font-size: 22px;
 }
 
-/* A cor por baixo fecha as emendas entre os pedaços da moldura. */
 .botao-claro {
-  border-image-source: url('../recursos/interface/bloco-claro.webp');
-  background: linear-gradient(#e3d5b1, #e3d5b1) center / calc(100% - 12px) calc(100% - 12px) border-box no-repeat;
-  color: var(--letra-de-papel);
+  --cor: var(--ouro);
+  --cor-na-sombra: var(--ouro-na-sombra);
 }
 
 .botao-vermelho {
-  border-image-source: url('../recursos/interface/bloco-vermelho.webp');
-  background: linear-gradient(#9c2a1c, #9c2a1c) center / calc(100% - 12px) calc(100% - 12px) border-box no-repeat;
-  color: #fff3dc;
+  --cor: var(--vermelho);
+  --cor-na-sombra: var(--vermelho-na-sombra);
+  color: #fff6e3;
 }
 
 .botao-principal {
   min-height: 52px;
-  font-size: 21px;
+  font-size: 22px;
 }
 
 .botao-discreto {
-  border-image: none;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: inherit;
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
-.botao:not(:disabled):hover {
-  filter: brightness(1.13);
+.botao:not(:disabled, .botao-discreto):active {
+  box-shadow: inset 0 -2px 0 var(--cor-na-sombra), 0 0 0 var(--tinta);
+  translate: 0 3px;
 }
 
-.botao:not(:disabled):active {
-  filter: brightness(0.82);
+@media (hover: hover) {
+  .botao:not(:disabled):hover {
+    filter: brightness(1.05);
+  }
 }
 
 .botao:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .campo {
   height: 46px;
   padding: 2px 12px 0;
-  border: 0;
-  border-bottom: 2px solid var(--osso-apagado);
-  border-radius: 0;
-  background: rgb(238 227 201 / 0.1);
-  color: var(--osso);
+  border: var(--traco);
+  border-radius: 11px;
+  background: #fffaf0;
+  box-shadow: inset 0 3px 0 var(--papel-na-sombra);
+  color: var(--tinta);
   font-weight: 700;
   user-select: text;
   -webkit-user-select: text;
 }
 
 .campo::placeholder {
-  color: var(--osso-apagado);
+  color: #8d6f58;
   font-weight: 400;
 }
 
 /* ---------- Cartas do baralho na interface ---------- */
 
+/* O contorno já vem desenhado na carta. */
 .carta {
   position: relative;
   display: block;
   width: var(--largura-da-carta, 60px);
-  aspect-ratio: 180 / 257;
-  border-radius: 7%;
-  box-shadow: 0 2px 7px rgb(0 0 0 / 0.55);
+  aspect-ratio: 160 / 228;
+  border-radius: 9%;
 }
 
-/* ---------- Tela de abertura ---------- */
+/* ---------- Tela de abertura: o fim de tarde que se vê pela porta do saloon ---------- */
 
 .abrindo {
   position: absolute;
@@ -195,29 +216,49 @@ button:disabled {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 12px;
-  padding: 24px;
-  background: radial-gradient(ellipse at 50% 42%, #33200f 0, #1a110b 45%, var(--tinta) 78%);
-  color: var(--osso-apagado);
+  gap: 10px;
+  padding: 24px 24px 24vh;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' preserveAspectRatio='none'%3E%3Cpath fill='%2396477a' d='M0 300V150h40l16-62h120l18 60h70l30 40h90l22-70h150l20 62h70l24-40h100l30 60v100Z'/%3E%3Cpath fill='%23c46a3c' d='M0 300v-86q200-40 400-8t400-14v108Z'/%3E%3Cpath fill='%235e2f2a' d='M0 300v-42q240-34 460-6t340-14v62Z'/%3E%3C/svg%3E") bottom / 100% 34vh no-repeat,
+    radial-gradient(circle at 50% 74%, #fffbe3 0 11vmin, #ffe9ad 11.2vmin 15vmin, transparent 15.2vmin),
+    linear-gradient(#54407e 0 12%, #8a4a8c 12% 26%, #c9587a 26% 40%, #ee745f 40% 52%, #fb9a5b 52% 63%, #ffbf6b 63% 100%);
+  color: var(--papel);
+  font-size: 21px;
+  font-weight: 700;
   text-align: center;
+  text-shadow: 0 2px 0 var(--tinta), 0 0 4px var(--tinta);
+}
+
+.nome-da-casa,
+.letreiro h1 {
+  color: var(--papel);
+  font-family: Rye, Rokkitt, serif;
+  font-weight: 400;
+  -webkit-text-stroke: 0.09em var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0.02em 0.03em 0 var(--tinta), 0.04em 0.07em 0 var(--tinta);
 }
 
 .nome-da-casa {
-  color: var(--osso);
-  font: 400 clamp(44px, 10vw, 104px) / 1 Rye, Rokkitt, serif;
+  font-size: clamp(48px, 13vw, 112px);
+  line-height: 1.02;
 }
 
 .barra-de-abertura {
-  width: min(320px, 70vw);
-  height: 3px;
+  width: min(300px, 70vw);
+  height: 20px;
   margin-top: 6px;
-  background: rgb(238 227 201 / 0.18);
+  overflow: hidden;
+  border: var(--traco);
+  border-radius: 10px;
+  background: var(--tabua);
 }
 
 .barra-de-abertura span {
   display: block;
   height: 100%;
-  background: var(--latao);
+  background: var(--ouro);
+  box-shadow: inset 0 -4px 0 var(--ouro-na-sombra);
   transform-origin: left;
   transition: transform 0.3s ease-out;
 }

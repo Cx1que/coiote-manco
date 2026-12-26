@@ -99,10 +99,11 @@ export const Icones = {
       </g>
     </Desenho>
   ),
-  cartas: () => (
+  /** Uma seta que desce até a mesa redonda. */
+  mesa: () => (
     <Desenho>
-      <path d="M20 9l20 4-5 28-20-4Z" />
-      <path d="M15 32L8 13l10-4" />
+      <path d="M24 5v15M17 14l7 7 7-7" />
+      <path d="M5 32a19 8 0 1 0 38 0 19 8 0 1 0-38 0Z" />
     </Desenho>
   ),
   combinacoes: () => (

@@ -36,6 +36,8 @@ export interface Pose {
   /** De 0 a 1: chapéu levantado em um cumprimento. */
   chapeuLevantado: number;
   rosto: Record<Expressao, number>;
+  /** De 0 a 1: lágrimas saltando dos olhos. */
+  choro: number;
   naMao: 'nada' | 'copo' | 'tomate';
 }
 
@@ -73,6 +75,7 @@ export function novaPose(): Pose {
     atencao: 1,
     chapeuLevantado: 0,
     rosto: { ...CALMO },
+    choro: 0,
     naMao: 'nada',
   };
 }
@@ -92,7 +95,7 @@ function fazerCara(pose: Pose, expressoes: Partial<Record<Expressao, number>>): 
 }
 
 /** Altura do pulso com a mão pousada na mesa. */
-const POUSADA = ALTURA_DA_MESA + 0.036;
+const POUSADA = ALTURA_DA_MESA + 0.044;
 
 // ---------------------------------------------------------------------------
 // Descanso
@@ -102,11 +105,12 @@ export function poseDeDescanso(pose: Pose, tempo: number, eDealer: boolean): voi
   const respiracao = seno(tempo * 1.5);
   const balanco = seno(tempo * 0.37) * 0.6 + seno(tempo * 0.23 + 2) * 0.4;
   if (eDealer) {
-    moverMao(pose.direita, [-0.15, POUSADA, 0.38], [0.25, -0.12, 1], [0, 1, 0.1], 'relaxada');
-    moverMao(pose.esquerda, [0.15, POUSADA, 0.37], [-0.25, -0.12, 1], [0, 1, 0.1], 'relaxada');
+    moverMao(pose.direita, [-0.15, POUSADA, 0.36], [0.25, -0.14, 1], [0, 1, 0.1], 'relaxada');
+    moverMao(pose.esquerda, [0.15, POUSADA, 0.35], [-0.25, -0.14, 1], [0, 1, 0.1], 'relaxada');
   } else {
-    moverMao(pose.direita, [-0.185, POUSADA, 0.4], [0.38, -0.12, 1], [-0.12, 1, 0.1], 'relaxada');
-    moverMao(pose.esquerda, [0.15, POUSADA, 0.375], [-0.62, -0.1, 1], [0.12, 1, 0.1], 'relaxada');
+    // A direita descansa na beirada, atrás das fichas; a esquerda, do lado das cartas.
+    moverMao(pose.direita, [-0.205, POUSADA + 0.022, 0.285], [0.2, -0.24, 1], [-0.12, 1, 0.24], 'relaxada');
+    moverMao(pose.esquerda, [0.165, POUSADA + 0.004, 0.355], [-0.52, -0.14, 1], [0.12, 1, 0.14], 'relaxada');
   }
   pose.inclinacaoDoTronco = 0.04 + respiracao * 0.006 + balanco * 0.012;
   pose.tomboDoTronco = balanco * 0.014;
@@ -117,6 +121,7 @@ export function poseDeDescanso(pose: Pose, tempo: number, eDealer: boolean): voi
   pose.tomboDaCabeca = seno(tempo * 0.51) * 0.025;
   pose.atencao = 1;
   pose.chapeuLevantado = 0;
+  pose.choro = 0;
   fazerCara(pose, {});
   pose.naMao = 'nada';
 }
@@ -125,7 +130,7 @@ export function poseDeDescanso(pose: Pose, tempo: number, eDealer: boolean): voi
 // Medidas úteis
 // ---------------------------------------------------------------------------
 
-const OMBRO_DIREITO: Coordenadas = [-0.184, 0.996, 0.042];
+const OMBRO_DIREITO: Coordenadas = [-0.176, 0.962, 0.025];
 const direcaoDoAlvo = new Vector3();
 
 /** Direção do ombro direito até o alvo; sem alvo, para o outro lado da mesa. */
@@ -158,7 +163,7 @@ const cumprimentar: Animacao = {
   duracao: 2.4,
   aplicar(pose, { tempo }) {
     const toque = idaEVolta(tempo, 0.55, 1.65, 0.3);
-    moverMao(pose.direita, [-0.108, 1.262 + toque * 0.012, 0.268], [0.36, 0.72, -0.1], [-0.35, 0.1, 1], 'pinca', 'cabeca');
+    moverMao(pose.direita, [-0.215, 1.262 + toque * 0.03, 0.205], [0.3, 0.9, 0.12], [-0.75, 0.1, 0.6], 'pinca', 'cabeca');
     pose.chapeuLevantado = toque;
     pose.inclinacaoDaCabeca = toque * 0.24;
     pose.inclinacaoDoTronco = 0.04 + toque * 0.05;
@@ -200,13 +205,16 @@ const chorar: Animacao = {
   duracao: 4,
   aplicar(pose, { tempo }) {
     const soluco = modulo(seno(tempo * 4.9)) ** 3;
-    moverMao(pose.direita, [-0.066, 1.105, 0.262], [0.14, 1, -0.06], [-0.28, 0.05, 1], 'cunha', 'cabeca');
-    moverMao(pose.esquerda, [0.066, 1.1, 0.266], [-0.14, 1, -0.06], [0.28, 0.05, 1], 'cunha', 'cabeca');
+    // Punhos nas bochechas, para o choro aparecer.
+    const esfregada = seno(tempo * 9) * 0.008;
+    moverMao(pose.direita, [-0.152, 1.085 + esfregada, 0.205], [0.28, 1, 0.1], [-0.75, 0.1, 0.7], 'punho', 'cabeca');
+    moverMao(pose.esquerda, [0.152, 1.085 - esfregada, 0.205], [-0.28, 1, 0.1], [0.75, 0.1, 0.7], 'punho', 'cabeca');
     pose.inclinacaoDoTronco = 0.2 - soluco * 0.04;
     pose.subida = soluco * 0.01;
-    pose.inclinacaoDaCabeca = 0.42 - soluco * 0.1;
-    pose.atencao = 0.1;
-    fazerCara(pose, { triste: 1.2, piscar: 0.85, abrir: soluco * 0.4 });
+    pose.inclinacaoDaCabeca = 0.12 - soluco * 0.14;
+    pose.atencao = 0.3;
+    pose.choro = 1;
+    fazerCara(pose, { triste: 1.2, piscar: 0.8, abrir: 0.45 + soluco * 0.5 });
   },
 };
 
@@ -508,7 +516,7 @@ const cocarOQueixo: Animacao = {
   duracao: 3.6,
   aplicar(pose, { tempo }) {
     const esfregada = seno(tempo * 7.5) * 0.007;
-    moverMao(pose.direita, [-0.062, 1.028 + esfregada, 0.262], [0.22, 1, -0.02], [-0.55, 0, 1], 'cunha', 'cabeca');
+    moverMao(pose.direita, [-0.072, 0.952 + esfregada, 0.262], [0.3, 1, -0.06], [-0.55, -0.1, 1], 'pinca', 'cabeca');
     pose.inclinacaoDoTronco = 0.09;
     pose.tomboDaCabeca = 0.05;
     pose.rosto.brava = 0.3;
@@ -519,7 +527,7 @@ const ajeitarOChapeu: Animacao = {
   duracao: 2.2,
   aplicar(pose, { tempo }) {
     const puxao = idaEVolta(tempo, 0.6, 1.6, 0.3);
-    moverMao(pose.direita, [-0.108, 1.262 - puxao * 0.008, 0.268], [0.36, 0.72, -0.1], [-0.35, 0.1, 1], 'pinca', 'cabeca');
+    moverMao(pose.direita, [-0.215, 1.262 - puxao * 0.01, 0.205], [0.3, 0.9, 0.12], [-0.75, 0.1, 0.6], 'pinca', 'cabeca');
     pose.inclinacaoDaCabeca = 0.08 + puxao * 0.08;
   },
 };
@@ -602,6 +610,7 @@ const CAMPOS_NUMERICOS = [
   'tomboDaCabeca',
   'atencao',
   'chapeuLevantado',
+  'choro',
 ] as const;
 
 /** Leva o corpo e o rosto da pose de destino uma fração do caminho até a pose alvo. */

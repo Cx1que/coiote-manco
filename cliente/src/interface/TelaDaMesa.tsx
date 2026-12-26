@@ -49,7 +49,7 @@ export function TelaDaMesa(propriedades: PropriedadesDaTela) {
   const { mesa, eu, codigo, conectada, falas, aviso, recados, tomatada, retratos, olhar, som, aoAlternarSom } = propriedades;
   const { amigoSelecionado, aoSelecionarAmigo, enviar, aoTrocarDeRoupa, aoSair } = propriedades;
   const [folha, setFolha] = useState<Folha>(null);
-  const meuCantoRef = useObstaculo();
+  const meuCantoRef = useObstaculo('embaixo');
   const alternarFolha = (escolhida: Folha) => setFolha((aberta) => (aberta === escolhida ? null : escolhida));
 
   const amigos = mesa.jogadores.filter((jogador) => jogador.id !== eu.id);
@@ -132,7 +132,7 @@ export function TelaDaMesa(propriedades: PropriedadesDaTela) {
 /** Em tela larga, uma fileira de botões; no celular de pé, eles ficam guardados atrás de um só. */
 function OpcoesDaMesa({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  const obstaculoRef = useObstaculo();
+  const obstaculoRef = useObstaculo('emCima');
   return (
     <nav ref={obstaculoRef} className="topo" aria-label="Opções da mesa" data-aberta={aberta}>
       <button type="button" className="botao-do-topo botao-das-opcoes" aria-label="Opções" aria-expanded={aberta} onClick={() => setAberta(!aberta)}>
@@ -184,12 +184,12 @@ function DicaInicial({ olhar }: { olhar: OlharDoJogador }) {
 
 function VoltarParaAMesa({ olhar }: { olhar: OlharDoJogador }) {
   const longeDaMesa = useSyncExternalStore(olhar.assinar, olhar.estaLongeDaMesa);
-  const obstaculoRef = useObstaculo();
+  const obstaculoRef = useObstaculo('emCima');
   if (!longeDaMesa) return null;
   return (
-    <button ref={obstaculoRef} type="button" className="botao voltar-para-a-mesa" onClick={() => olhar.voltarParaAMesa()}>
-      <Icones.cartas />
-      Olhar para a mesa
+    <button ref={obstaculoRef} type="button" className="botao voltar-para-a-mesa" aria-label="Olhar para a mesa" onClick={() => olhar.voltarParaAMesa()}>
+      <Icones.mesa />
+      <span>Olhar para a mesa</span>
     </button>
   );
 }

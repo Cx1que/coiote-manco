@@ -13,9 +13,9 @@ export default defineConfig({
   build: {
     outDir: PASTA_DO_JOGO_MONTADO,
     target: 'es2022',
-    // As fontes e as imagens da interface são pequenas e entram direto no CSS. As malhas e as
-    // texturas ficam em arquivos próprios, que o navegador guarda de uma visita para a outra.
-    assetsInlineLimit: (arquivo) => /\.woff2$|recursos\/interface\//.test(arquivo),
+    // As fontes são pequenas e entram direto no CSS. O baralho e as placas ficam em arquivos
+    // próprios, que o navegador guarda de uma visita para a outra.
+    assetsInlineLimit: (arquivo) => arquivo.endsWith('.woff2'),
     chunkSizeWarningLimit: 1600,
   },
 });
@@ -26,7 +26,7 @@ function deixarCopiasCompactadas(): Plugin {
     name: 'copias-compactadas',
     apply: 'build',
     closeBundle() {
-      const arquivos = readdirSync(PASTA_DO_JOGO_MONTADO, { recursive: true, encoding: 'utf8' }).filter((arquivo) => /\.(html|js|css|bin)$/.test(arquivo));
+      const arquivos = readdirSync(PASTA_DO_JOGO_MONTADO, { recursive: true, encoding: 'utf8' }).filter((arquivo) => /\.(html|js|css)$/.test(arquivo));
       for (const arquivo of arquivos) {
         const caminho = join(PASTA_DO_JOGO_MONTADO, arquivo);
         const conteudo = readFileSync(caminho);

@@ -118,12 +118,12 @@ function PilhaDeslizando({ valor, origem, destino, inicio }: { valor: number; or
     if (!malhaRef.current) return;
     malhaRef.current.position.lerpVectors(origem, destino, suavizar(relogio.agora(), inicio, inicio + SEGUNDOS_DE_DESLIZE));
   });
-  return <mesh ref={malhaRef} geometry={geometria} material={materialDasFichas} position={origem} castShadow receiveShadow />;
+  return <mesh ref={malhaRef} geometry={geometria} material={materialDasFichas} position={origem} />;
 }
 
 function Pilha({ valor, troca = 'exata', lugar, giro }: { valor: number; troca?: 'exata' | 'miuda'; lugar: Vector3; giro: number }) {
   const geometria = useMemo(() => (valor > 0 ? geometriaDaPilha(valor, troca) : null), [valor, troca]);
-  return geometria && <mesh geometry={geometria} material={materialDasFichas} position={lugar} rotation-y={giro} castShadow receiveShadow />;
+  return geometria && <mesh geometry={geometria} material={materialDasFichas} position={lugar} rotation-y={giro} />;
 }
 
 /** Presente de um amigo para outro, que passa por cima da mesa sem entrar no jogo. */

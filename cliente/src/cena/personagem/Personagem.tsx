@@ -1,9 +1,9 @@
 import type { Aparencia } from '@coiote/compartilhado';
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { Lugar } from '../disposicao';
 import { Animador } from './Animador';
-import { montarBoneco, type Boneco, type Traje } from './Boneco';
+import { Boneco, type Traje } from './Boneco';
 import type { ControleDoPersonagem } from './ControleDoPersonagem';
 import { ObjetosDaMao } from './objetosDaMao';
 
@@ -19,28 +19,21 @@ interface PropriedadesDoPersonagem {
   /** Só a pessoa, sem copo e parada, para as fotos da interface. */
   retrato?: boolean;
   aoTocar?: (() => void) | undefined;
-  aoAparecer?: (() => void) | undefined;
 }
 
 export function Personagem(propriedades: PropriedadesDoPersonagem) {
-  const { aparencia, lugar, controle, traje, dealer = false, primeiraPessoa = false, retrato = false, aoTocar, aoAparecer } = propriedades;
+  const { aparencia, lugar, controle, traje, dealer = false, primeiraPessoa = false, retrato = false, aoTocar } = propriedades;
   const boneco = useBoneco(aparencia, traje, primeiraPessoa);
-  const montagem = useMemo(() => {
-    if (!boneco) return null;
-    const objetos = new ObjetosDaMao(boneco, !dealer && !retrato);
-    boneco.grupo.add(objetos.grupo);
-    return { animador: new Animador(boneco), objetos };
-  }, [boneco, dealer, retrato]);
+  const { animador, objetos } = useMemo(
+    () => ({ animador: new Animador(boneco), objetos: new ObjetosDaMao(boneco, { copo: !dealer && !retrato, mesa: !retrato }) }),
+    [boneco, dealer, retrato],
+  );
 
-  useEffect(() => {
-    if (boneco) aoAparecer?.();
-  }, [boneco, aoAparecer]);
-
-  useFrame((_, segundos) => montagem?.animador.atualizar(controle, lugar, montagem.objetos, Math.min(segundos, 0.1), { dealer, primeiraPessoa, retrato }));
+  useFrame((_, segundos) => animador.atualizar(controle, lugar, objetos, Math.min(segundos, 0.1), { dealer, primeiraPessoa, retrato }));
 
   return (
     <group position={lugar.posicao} rotation-y={lugar.giro}>
-      {boneco && <primitive object={boneco.grupo} />}
+      <primitive object={boneco.grupo} />
       {aoTocar && (
         <mesh
           visible={false}
@@ -59,23 +52,10 @@ export function Personagem(propriedades: PropriedadesDoPersonagem) {
   );
 }
 
-/** Monta o personagem e troca pelo novo só quando ele fica pronto, sem piscar no meio. */
-function useBoneco(aparencia: Aparencia, traje: Traje | undefined, primeiraPessoa: boolean): Boneco | null {
-  const [boneco, setBoneco] = useState<Boneco | null>(null);
+function useBoneco(aparencia: Aparencia, traje: Traje | undefined, primeiraPessoa: boolean): Boneco {
   // A aparência chega em um objeto novo a cada mensagem da mesa; o que conta é o conteúdo.
   const chave = JSON.stringify([aparencia, traje, primeiraPessoa]);
-
-  useEffect(() => {
-    let aindaInteressa = true;
-    montarBoneco(aparencia, { traje, primeiraPessoa }).then(
-      (pronto) => (aindaInteressa ? setBoneco(pronto) : pronto.descartar()),
-      (erro: unknown) => console.error('Não foi possível montar o personagem.', erro),
-    );
-    return () => {
-      aindaInteressa = false;
-    };
-  }, [chave]);
-
-  useEffect(() => () => boneco?.descartar(), [boneco]);
+  const boneco = useMemo(() => new Boneco(aparencia, { traje, primeiraPessoa }), [chave]);
+  useEffect(() => () => boneco.descartar(), [boneco]);
   return boneco;
 }

@@ -5,7 +5,7 @@ import { aproximar, relogio } from '../tempo';
 import type { Boneco, Expressao } from './Boneco';
 import type { ControleDoPersonagem } from './ControleDoPersonagem';
 import { Braco, type Transformacao } from './bracos';
-import type { Lado } from './esqueleto';
+import { REPOUSO, type Lado } from './esqueleto';
 import type { ObjetosDaMao } from './objetosDaMao';
 import { ANIMACOES, MANIAS, misturarCorpo, novaPose, poseDeDescanso, type NomeDaAnimacao, type PoseDaMao } from './poses';
 
@@ -22,6 +22,9 @@ const SEGUNDOS_DE_SAIDA = 0.38;
 /** O pescoço vira até aqui; o resto do giro é do tronco e dos olhos. */
 const GIRO_MAXIMO_DA_CABECA = 1.3;
 const SEGUNDOS_ENTRE_MANIAS = [9, 22] as const;
+
+/** Quanto o chapéu sobe em um cumprimento. */
+const CHAPEU_NO_ALTO = new Vector3(0, 0.035, 0.004);
 
 const angulos = new Euler();
 const alvoLocal = new Vector3();
@@ -45,12 +48,11 @@ export class Animador {
   private readonly corpo = novaPose();
   private readonly bracos: Record<Lado, Braco>;
   private readonly maos: Record<Lado, MaoSuave> = { E: novaMaoSuave(), D: novaMaoSuave() };
-  readonly maoNoEspaco: Record<Lado, Transformacao> = { E: novaTransformacao(), D: novaTransformacao() };
+  private readonly maoNoEspaco: Record<Lado, Transformacao> = { E: novaTransformacao(), D: novaTransformacao() };
   private readonly peito = novaTransformacao();
   private readonly cabeca = novaTransformacao();
   private readonly olharSuave: Olhar = { giro: 0, inclinacao: 0 };
   private readonly semente = Math.random() * 100;
-  private readonly lugarDoChapeu: Vector3 | null;
   private mania: { nome: NomeDaAnimacao; inicio: number } | null = null;
   private proximaMania = relogio.agora() + sortear(SEGUNDOS_ENTRE_MANIAS);
   private proximaPiscada = 0;
@@ -59,7 +61,6 @@ export class Animador {
 
   constructor(private readonly boneco: Boneco) {
     this.bracos = { E: new Braco(boneco, 'E'), D: new Braco(boneco, 'D') };
-    this.lugarDoChapeu = boneco.chapeu?.position.clone() ?? null;
   }
 
   atualizar(controle: ControleDoPersonagem, lugar: Lugar, objetos: ObjetosDaMao, segundos: number, como: ComoAnimar): void {
@@ -80,8 +81,9 @@ export class Animador {
     const segundosDosDedos = semPassagem ? 10 : segundos;
     this.moverMao('D', this.descanso.direita, this.gesto.direita, peso, fracao, segundosDosDedos);
     this.moverMao('E', this.descanso.esquerda, this.gesto.esquerda, peso, fracao, segundosDosDedos);
-    objetos.acompanhar(peso > 0.5 ? this.gesto.naMao : 'nada', this.maoNoEspaco.D);
+    objetos.acompanhar(peso > 0.5 ? this.gesto.naMao : 'nada', this.maoNoEspaco);
     this.moverRosto(controle, agora);
+    this.boneco.atualizar();
     this.primeiroQuadro = false;
   }
 
@@ -115,7 +117,7 @@ export class Animador {
     if (this.mania || dealer || primeiraPessoa || retrato) return this.mania;
     if (agora < this.proximaMania) return null;
     this.proximaMania = agora + sortear(SEGUNDOS_ENTRE_MANIAS);
-    const possiveis = MANIAS.filter((mania) => mania !== 'ajeitarOChapeu' || this.boneco.chapeu);
+    const possiveis = MANIAS.filter((mania) => mania !== 'ajeitarOChapeu' || this.boneco.temChapeu);
     this.mania = { nome: possiveis[Math.floor(Math.random() * possiveis.length)]!, inicio: agora };
     return this.mania;
   }
@@ -130,7 +132,7 @@ export class Animador {
   // -------------------------------------------------------------------------
 
   private moverTroncoECabeca(quantoDoCorpo: number): void {
-    const { ossos, repouso } = this.boneco;
+    const { ossos } = this.boneco;
     const { atencao, giroDaCabeca, inclinacaoDaCabeca, tomboDaCabeca, giroDoTronco, inclinacaoDoTronco, tomboDoTronco, subida } = this.corpo;
     const giroTotal = this.olharSuave.giro * atencao + giroDaCabeca;
     // Para olhar bem para o lado, o corpo acompanha um pouco a cabeça.
@@ -139,11 +141,11 @@ export class Animador {
 
     ossos.tronco.quaternion.setFromEuler(angulos.set(inclinacao * 0.6, giroDoCorpo * 0.45, tomboDoTronco * 0.5, 'YXZ'));
     ossos.peito.quaternion.setFromEuler(angulos.set(inclinacao * 0.4, giroDoCorpo * 0.55, tomboDoTronco * 0.5, 'YXZ'));
-    ossos.tronco.position.subVectors(repouso.tronco, repouso.quadril);
+    ossos.tronco.position.subVectors(REPOUSO.tronco, REPOUSO.quadril);
     ossos.tronco.position.y += subida;
 
     this.peito.giro.multiplyQuaternions(ossos.tronco.quaternion, ossos.peito.quaternion);
-    this.peito.posicao.copy(ossos.peito.position).applyQuaternion(ossos.tronco.quaternion).add(repouso.tronco);
+    this.peito.posicao.copy(ossos.peito.position).applyQuaternion(ossos.tronco.quaternion).add(REPOUSO.tronco);
     this.peito.posicao.y += subida;
 
     // A cabeça olha para onde a pessoa quer, qualquer que seja a posição do tronco.
@@ -163,8 +165,7 @@ export class Animador {
     this.cabeca.posicao.copy(ossos.cabeca.position).applyQuaternion(giroDoPescoco);
     this.cabeca.posicao.add(alvoLocal.copy(ossos.pescoco.position).applyQuaternion(this.peito.giro)).add(this.peito.posicao);
 
-    const { chapeu } = this.boneco;
-    if (chapeu && this.lugarDoChapeu) chapeu.position.copy(this.lugarDoChapeu).add(alvoLocal.set(0, 0.02, -0.004).multiplyScalar(this.corpo.chapeuLevantado));
+    ossos.chapeu.position.subVectors(REPOUSO.chapeu, REPOUSO.cabeca).add(alvoLocal.copy(CHAPEU_NO_ALTO).multiplyScalar(this.corpo.chapeuLevantado));
   }
 
   private moverMao(lado: Lado, descanso: PoseDaMao, gesto: PoseDaMao, peso: number, fracao: number, segundos: number): void {
@@ -173,7 +174,7 @@ export class Animador {
     pulsoDaAnimacao.copy(gesto.pulso);
     if (gesto.apoio === 'cabeca') {
       // Medida com a cabeça parada: acompanha a cabeça para onde ela for.
-      pulsoDaAnimacao.sub(this.boneco.repouso.cabeca).applyQuaternion(this.cabeca.giro).add(this.cabeca.posicao);
+      pulsoDaAnimacao.sub(REPOUSO.cabeca).applyQuaternion(this.cabeca.giro).add(this.cabeca.posicao);
     }
     // Um arco leve no caminho, para a mão não atravessar a mesa nem o peito.
     pulsoDaAnimacao.lerpVectors(descanso.pulso, pulsoDaAnimacao, peso);
@@ -193,6 +194,7 @@ export class Animador {
     rosto.piscar = Math.max(rosto.piscar, this.calcularPiscada(agora));
     this.boneco.expressar(rosto);
     this.boneco.sujar(controle.sujoDeTomateAte - agora);
+    this.boneco.chorar(this.corpo.choro, agora);
 
     // Os olhos chegam antes da cabeça e nunca ficam totalmente parados.
     if (agora > this.desvioDosOlhos.ate) {
@@ -200,8 +202,7 @@ export class Animador {
     }
     const giro = limitar(controle.olhar.giro - this.olharSuave.giro, 0.4) + this.desvioDosOlhos.giro;
     const inclinacao = limitar(controle.olhar.inclinacao - this.olharSuave.inclinacao, 0.25) + this.desvioDosOlhos.inclinacao;
-    this.boneco.ossos.olhoE.quaternion.setFromEuler(angulos.set(inclinacao, giro, 0, 'YXZ'));
-    this.boneco.ossos.olhoD.quaternion.copy(this.boneco.ossos.olhoE.quaternion);
+    this.boneco.mirarOsOlhos(giro, inclinacao);
   }
 
   /** Fecha rápido e abre um pouco mais devagar. */

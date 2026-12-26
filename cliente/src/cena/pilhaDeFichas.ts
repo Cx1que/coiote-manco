@@ -1,20 +1,22 @@
-import { BufferGeometry, Color, Float32BufferAttribute, MeshStandardMaterial } from 'three';
+import type { BufferGeometry } from 'three';
+import { SOMBRA_NO_FELTRO } from './MesaDePoquer';
+import { grade, torneado } from './desenho/formas';
+import { TINTA_DO_TRACO, juntarPecas, type Peca } from './desenho/pecas';
+import { criarTinta } from './desenho/tinta';
 
-/** Fichas de barro da época: cada valor tem uma cor, e as marcas da borda são de osso. */
+/** Fichas grossas de desenho animado: cada valor tem uma cor, e as marcas da borda são claras. */
 const FICHAS = [
-  { valor: 500, cor: '#b7862c', reserva: 500 },
-  { valor: 100, cor: '#2a2422', reserva: 200 },
-  { valor: 25, cor: '#2d4468', reserva: 50 },
-  { valor: 5, cor: '#96291c', reserva: 5 },
-  { valor: 1, cor: '#cdbd97', reserva: 0 },
+  { valor: 500, cor: '#f0b43c', marca: '#fff6e3', reserva: 500 },
+  { valor: 100, cor: '#3b3038', marca: '#fbeed2', reserva: 200 },
+  { valor: 25, cor: '#2f6aa3', marca: '#fbeed2', reserva: 50 },
+  { valor: 5, cor: '#c23b2e', marca: '#fbeed2', reserva: 5 },
+  { valor: 1, cor: '#fbeed2', marca: '#c98a4e', reserva: 0 },
 ] as const;
-const COR_DE_OSSO = new Color('#d8c9a4');
-const COR_DAS_MARCAS_DA_FICHA_CLARA = new Color('#6b4a35');
 
-const RAIO = 0.0225;
-const ALTURA = 0.0046;
-const GOMOS = 16;
-const FICHAS_POR_COLUNA = 9;
+const RAIO = 0.0245;
+const ALTURA = 0.0062;
+const GOMOS = 12;
+const FICHAS_POR_COLUNA = 7;
 
 type Troca = 'exata' | 'miuda';
 
@@ -29,7 +31,7 @@ function trocarEmFichas(valor: number, troca: Troca): number[] {
   });
 }
 
-export const materialDasFichas = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
+export const materialDasFichas = criarTinta();
 
 const pilhasProntas = new Map<string, BufferGeometry>();
 
@@ -50,27 +52,7 @@ function empilhar(quantidades: readonly number[]): BufferGeometry {
       altura: Math.min(FICHAS_POR_COLUNA, quantidade - coluna * FICHAS_POR_COLUNA),
     })),
   );
-  const malha: Malha = { posicoes: [], normais: [], cores: [] };
-  colunas.forEach(({ tipo, altura }, indice) => {
-    const [x, z] = lugarDaColuna(indice, colunas.length);
-    for (let nivel = 0; nivel < altura; nivel++) {
-      const semente = indice * 31 + nivel * 7 + tipo;
-      acrescentarFicha(malha, {
-        x: x + Math.sin(semente * 2.7) * 0.0009,
-        z: z + Math.cos(semente * 4.1) * 0.0009,
-        y: nivel * ALTURA,
-        giro: semente * 1.9,
-        cor: new Color(FICHAS[tipo]!.cor),
-        marcas: FICHAS[tipo]!.valor === 1 ? COR_DAS_MARCAS_DA_FICHA_CLARA : COR_DE_OSSO,
-        temTampa: nivel === altura - 1,
-      });
-    }
-  });
-  const geometria = new BufferGeometry();
-  geometria.setAttribute('position', new Float32BufferAttribute(malha.posicoes, 3));
-  geometria.setAttribute('normal', new Float32BufferAttribute(malha.normais, 3));
-  geometria.setAttribute('color', new Float32BufferAttribute(malha.cores, 3));
-  return geometria;
+  return juntarPecas(colunas.flatMap(({ tipo, altura }, indice) => montarColuna(tipo, altura, lugarDaColuna(indice, colunas.length), indice)));
 }
 
 /** Fileiras de até três colunas, alternadas como favos. */
@@ -83,44 +65,24 @@ function lugarDaColuna(indice: number, total: number): [x: number, z: number] {
   return [((indice % porFileira) - (naFileira - 1) / 2 + (fileira % 2) * 0.25) * passo, (fileira - (fileiras - 1) / 2) * passo * 0.9];
 }
 
-interface Malha {
-  posicoes: number[];
-  normais: number[];
-  cores: number[];
+/** Uma coluna é um cilindro listrado: o traço de fora e um risco entre uma ficha e outra bastam para contá-las. */
+function montarColuna(tipo: number, altura: number, [x, z]: readonly [number, number], semente: number): Peca[] {
+  const { cor, marca } = FICHAS[tipo]!;
+  const giro = semente * 1.9;
+  const total = altura * ALTURA;
+  const naBorda = (volta: number, raio: number, y: number) => [x + Math.sin(giro + volta * Math.PI * 2) * raio, y, z + Math.cos(giro + volta * Math.PI * 2) * raio] as const;
+  const GOMOS_COM_MARCA = 4;
+  return [
+    // Sombra pintada no feltro, puxada para longe do lampião.
+    { forma: grade(GOMOS, 1, true, (volta, raio) => naBorda(volta, raio * RAIO * 1.2, 0.0008 + semente * 0.00004), [x, -1, z]), cor: SOMBRA_NO_FELTRO, posicao: [0.004, 0, 0.006], traco: 0, brilho: 1 },
+    { forma: torneado([[RAIO, 0.001], [RAIO, total], [0, total]], GOMOS), cor, posicao: [x, 0, z], rotacao: [0, giro, 0], traco: 0.62 },
+    ...Array.from({ length: GOMOS_COM_MARCA }, (_, indice): Peca => ({
+      forma: grade(1, 2, false, (coluna, linha) => naBorda((indice + coluna * 0.42) / GOMOS_COM_MARCA + 0.02, linha === 1 ? RAIO * 0.66 : RAIO * 1.006, linha === 0 ? 0.001 : total + 0.0003), [x, 0, z]),
+      cor: marca,
+      traco: 0,
+    })),
+    { forma: grade(GOMOS, 1, true, (volta, linha) => naBorda(volta, RAIO * (0.44 + 0.09 * linha), total + 0.0004), [x, 0, z]), cor: marca, traco: 0 },
+    ...Array.from({ length: altura - 1 }, (_, emenda): Peca => ({ forma: grade(GOMOS, 1, true, (volta, linha) => naBorda(volta, RAIO * 1.012, (emenda + 1) * ALTURA + (linha - 0.5) * 0.0012)), cor: TINTA_DO_TRACO, traco: 0, brilho: 1 })),
+  ];
 }
 
-interface FichaNaPilha {
-  x: number;
-  y: number;
-  z: number;
-  giro: number;
-  cor: Color;
-  marcas: Color;
-  temTampa: boolean;
-}
-
-type Vertice = readonly [raio: number, y: number, normalParaFora: number, normalParaCima: number];
-
-function acrescentarFicha(malha: Malha, { x, y, z, giro, cor, marcas, temTampa }: FichaNaPilha): void {
-  const passo = (Math.PI * 2) / GOMOS;
-  for (let gomo = 0; gomo < GOMOS; gomo++) {
-    const [de, ate] = [giro + gomo * passo, giro + (gomo + 1) * passo];
-    const por = (angulo: number, [raio, altura, paraFora, paraCima]: Vertice, tinta: Color) => {
-      const [seno, cosseno] = [Math.sin(angulo), Math.cos(angulo)];
-      malha.posicoes.push(x + seno * raio * RAIO, y + altura, z + cosseno * raio * RAIO);
-      malha.normais.push(seno * paraFora, paraCima, cosseno * paraFora);
-      malha.cores.push(tinta.r, tinta.g, tinta.b);
-    };
-    const faixa = (embaixo: Vertice, emCima: Vertice, tinta: Color) => {
-      por(de, embaixo, tinta), por(ate, embaixo, tinta), por(ate, emCima, tinta);
-      por(de, embaixo, tinta), por(ate, emCima, tinta), por(de, emCima, tinta);
-    };
-    const temMarca = gomo % 4 === 0;
-    // As normais abertas para cima e para baixo arredondam a borda e separam uma ficha da outra.
-    faixa([1, 0, 0.8, -0.6], [1, ALTURA, 0.8, 0.6], temMarca ? marcas : cor);
-    if (!temTampa) continue;
-    faixa([1, ALTURA, 0.35, 0.94], [0.7, ALTURA, 0, 1], temMarca ? marcas : cor);
-    faixa([0.7, ALTURA, 0, 1], [0.62, ALTURA, 0, 1], marcas);
-    faixa([0.62, ALTURA, 0, 1], [0, ALTURA, 0, 1], cor);
-  }
-}

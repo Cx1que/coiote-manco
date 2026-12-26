@@ -11,14 +11,14 @@ import type { Canal, MesaAoVivo } from '../src/MesaAoVivo';
 
 export const APARENCIA_QUALQUER: Aparencia = {
   rosto: 'calejado',
-  tomDePele: '#d59f7a',
+  tomDePele: '#f2b98a',
   cabelo: 'curto',
-  corDoCabelo: '#1d1613',
+  corDoCabelo: '#2b1d1a',
   barba: 'bigode',
   roupa: 'colete',
-  corDaRoupa: '#6e2620',
+  corDaRoupa: '#c23b2e',
   chapeu: 'vaqueiro',
-  corDoChapeu: '#4a2f1d',
+  corDoChapeu: '#7a4a2b',
   acessorio: 'nenhum',
 };
 

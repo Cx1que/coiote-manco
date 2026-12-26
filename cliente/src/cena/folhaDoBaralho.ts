@@ -1,5 +1,5 @@
 import type { CartaNaMesa, Naipe, Valor } from '@coiote/compartilhado';
-import enderecoDaFolha from '../recursos/mesa/baralho.webp?url';
+import enderecoDaFolha from '../recursos/baralho.webp?url';
 
 /** A folha com as 52 cartas, o verso e o botão do dealer, na ordem em que foram impressas. */
 const VALORES_NA_FOLHA: readonly Valor[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];

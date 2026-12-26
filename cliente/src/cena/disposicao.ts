@@ -19,8 +19,9 @@ export const COMPRIMENTO_DA_CARTA = 0.1;
 
 /** Olhos de quem joga, no espaço do personagem: um pouco acima dos de verdade, para enxergar a mesa por cima das mãos. */
 export const POSICAO_DOS_OLHOS = [0, 1.34, 0.16] as const;
-/** Meio do lustre, de onde vem a luz da mesa. */
 export const POSICAO_DO_LUSTRE = [0, 2.42, 0] as const;
+/** De onde vem a luz do desenho: mais baixa que o lustre, para o rosto de quem olha para a mesa não ficar na sombra. */
+export const POSICAO_DA_LUZ = [0, 1.9, 0] as const;
 
 /** O dealer fica no fundo (270 graus); a cadeira 2, de frente para ele (90 graus). */
 const ANGULO_DO_DEALER = (270 * Math.PI) / 180;

@@ -26,15 +26,25 @@ export function useEtiqueta(ponto: Vector3, prendeNaBorda = false): (elemento: H
   );
 }
 
-/** Pedaços fixos da interface que os nomes não podem cobrir, como as cartas do canto de cima e o painel. */
-const obstaculos = new Set<HTMLElement>();
+type LugarFixo = 'emCima' | 'embaixo';
 
-export function useObstaculo(): (elemento: HTMLElement | null) => (() => void) | undefined {
-  return useCallback((elemento: HTMLElement | null) => {
-    if (!elemento) return;
-    obstaculos.add(elemento);
-    return () => obstaculos.delete(elemento);
-  }, []);
+/** Pedaços fixos da interface que os nomes não podem cobrir, como as cartas do canto de cima e as minhas. */
+const obstaculos = new Map<HTMLElement, LugarFixo>();
+
+export function useObstaculo(lugar: LugarFixo): (elemento: HTMLElement | null) => (() => void) | undefined {
+  return useCallback(
+    (elemento: HTMLElement | null) => {
+      if (!elemento) return;
+      obstaculos.set(elemento, lugar);
+      return () => obstaculos.delete(elemento);
+    },
+    [lugar],
+  );
+}
+
+interface AreaOcupada {
+  lugar: LugarFixo;
+  area: DOMRect;
 }
 
 type Borda = 'esquerda' | 'direita';
@@ -53,7 +63,7 @@ const MARGEM_DA_BORDA = 14;
 export function ProjetorDeEtiquetas() {
   useFrame(({ camera, size }) => {
     const foraDaTela: Record<Borda, ForaDaTela[]> = { esquerda: [], direita: [] };
-    const areasOcupadas = [...obstaculos].map((elemento) => elemento.getBoundingClientRect());
+    const areasOcupadas = [...obstaculos].map(([elemento, lugar]): AreaOcupada => ({ lugar, area: elemento.getBoundingClientRect() }));
     camera.updateMatrixWorld();
     for (const { elemento, ponto, prendeNaBorda } of etiquetas) {
       pontoNaCamera.copy(ponto).applyMatrix4(camera.matrixWorldInverse);
@@ -84,26 +94,28 @@ export function ProjetorDeEtiquetas() {
   return null;
 }
 
-/** Tira o nome de cima dos pedaços fixos da interface pelo caminho mais curto: para o lado ou para baixo. */
-function desviar(areasOcupadas: readonly DOMRect[], etiqueta: { esquerda: number; topo: number; largura: number; altura: number }): [esquerda: number, topo: number] {
+/**
+ * Tira a etiqueta de cima dos pedaços fixos da interface pelo caminho mais curto: para o lado ou
+ * para o meio da tela, descendo dos que ficam em cima e subindo dos que ficam embaixo.
+ */
+function desviar(areasOcupadas: readonly AreaOcupada[], etiqueta: { esquerda: number; topo: number; largura: number; altura: number }): [esquerda: number, topo: number] {
   let { esquerda, topo } = etiqueta;
   const { largura, altura } = etiqueta;
-  for (const area of areasOcupadas) {
-    const direitaLivre = area.right + MARGEM_DA_BORDA / 2;
-    const topoLivre = area.bottom + MARGEM_DA_BORDA / 2;
-    const cruza = esquerda + largura > area.left && esquerda < direitaLivre && topo < topoLivre && topo + altura > area.top;
+  const folga = MARGEM_DA_BORDA / 2;
+  for (const { lugar, area } of areasOcupadas) {
+    const cruza = esquerda + largura > area.left && esquerda < area.right + folga && topo + altura > area.top && topo < area.bottom + folga;
     if (!cruza) continue;
-    const paraEsquerda = area.left - MARGEM_DA_BORDA / 2 - largura;
-    const lados = [direitaLivre, paraEsquerda].filter((lado) => lado >= MARGEM_DA_BORDA && lado + largura <= window.innerWidth - MARGEM_DA_BORDA);
+    const lados = [area.right + folga, area.left - folga - largura].filter((lado) => lado >= MARGEM_DA_BORDA && lado + largura <= window.innerWidth - MARGEM_DA_BORDA);
     const [ladoMaisPerto] = lados.sort((primeiro, segundo) => Math.abs(primeiro - esquerda) - Math.abs(segundo - esquerda));
-    if (ladoMaisPerto !== undefined && Math.abs(ladoMaisPerto - esquerda) <= topoLivre - topo) esquerda = ladoMaisPerto;
+    const topoLivre = lugar === 'emCima' ? area.bottom + folga : area.top - folga - altura;
+    if (ladoMaisPerto !== undefined && Math.abs(ladoMaisPerto - esquerda) <= Math.abs(topoLivre - topo)) esquerda = ladoMaisPerto;
     else topo = topoLivre;
   }
   return [esquerda, topo];
 }
 
 /** Nomes de quem está fora da tela, um embaixo do outro; o mais fácil de alcançar vem primeiro. */
-function empilharNaBorda(etiquetasForaDaTela: ForaDaTela[], borda: Borda, tela: Tela, areasOcupadas: readonly DOMRect[]): void {
+function empilharNaBorda(etiquetasForaDaTela: ForaDaTela[], borda: Borda, tela: Tela, areasOcupadas: readonly AreaOcupada[]): void {
   if (etiquetasForaDaTela.length === 0) return;
   etiquetasForaDaTela.sort((primeira, segunda) => primeira.distancia - segunda.distancia);
   const alturaDaPilha = etiquetasForaDaTela.reduce((soma, { elemento }) => soma + elemento.offsetHeight + ESPACO_ENTRE_NOMES, -ESPACO_ENTRE_NOMES);
@@ -117,12 +129,12 @@ function empilharNaBorda(etiquetasForaDaTela: ForaDaTela[], borda: Borda, tela: 
 }
 
 /** Entre o que está fixo em cima e o que está fixo embaixo, naquele lado da tela. */
-function vaoLivreNaBorda(borda: Borda, tela: Tela, areasOcupadas: readonly DOMRect[]): [topo: number, base: number] {
+function vaoLivreNaBorda(borda: Borda, tela: Tela, areasOcupadas: readonly AreaOcupada[]): [topo: number, base: number] {
   let [topo, base] = [MARGEM_DA_BORDA, tela.height - MARGEM_DA_BORDA];
-  for (const area of areasOcupadas) {
+  for (const { lugar, area } of areasOcupadas) {
     const encosta = borda === 'esquerda' ? area.left < tela.width * 0.2 : area.right > tela.width * 0.8;
     if (!encosta) continue;
-    if (area.top < tela.height / 3) topo = Math.max(topo, area.bottom + ESPACO_ENTRE_NOMES);
+    if (lugar === 'emCima') topo = Math.max(topo, area.bottom + ESPACO_ENTRE_NOMES);
     else base = Math.min(base, area.top - ESPACO_ENTRE_NOMES);
   }
   return [topo, base];

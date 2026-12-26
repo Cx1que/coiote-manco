@@ -10,15 +10,6 @@
   cursor: grab;
 }
 
-/* Lente antiga: as beiradas da imagem escurecem e juntam o olhar na mesa. */
-.cena::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 78% 82% at 50% 52%, transparent 52%, rgb(10 6 3 / 0.62) 100%);
-  pointer-events: none;
-}
-
 /* A interface cobre a cena inteira, mas só os botões recebem toques. */
 .interface {
   position: absolute;
@@ -35,24 +26,28 @@
   pointer-events: auto;
 }
 
-/* Pinceladas de tinta: o fundo de tudo o que é texto por cima da cena. */
+/* Tábuas: o fundo de tudo o que fica parado por cima da cena. */
 .centro,
 .painel-de-jogo,
 .bandeja,
 .menu-do-amigo {
-  border: 14px solid transparent;
-  border-image: url('../recursos/interface/tinta-painel.webp') 40 70 fill / 18px 34px / 4px 14px stretch;
+  border: var(--traco);
+  border-radius: 16px;
+  background: var(--tabuas);
+  box-shadow: inset 0 3px 0 rgb(255 205 140 / 0.35), 0 4px 0 rgb(42 22 20 / 0.6);
+  color: var(--texto-na-tabua);
 }
 
+/* Papeizinhos: nomes, recados e balões que acompanham as pessoas. */
 .nome,
-.aposta,
-.minhas-fichas,
 .dica,
-.faixa-de-conexao,
 .recados li,
 .balao {
-  border: 6px solid transparent;
-  border-image: url('../recursos/interface/tinta-etiqueta.webp') 26 70 fill / 8px 22px / 2px 10px stretch;
+  border: 2.5px solid var(--tinta);
+  border-radius: 11px;
+  background: var(--papel);
+  box-shadow: 0 3px 0 rgb(42 22 20 / 0.55);
+  color: var(--tinta);
 }
 
 /* ---------- Canto de cima: cartas comunitárias ---------- */
@@ -60,14 +55,15 @@
 .centro {
   --largura-da-carta: 60px;
   position: absolute;
-  top: calc(var(--topo) - 6px);
+  top: var(--topo);
   left: var(--margem);
   z-index: 1;
-  padding: 0 4px;
+  padding: 9px 10px 8px;
 }
 
 .comunitarias {
   display: flex;
+  justify-content: space-between;
   gap: 6px;
 }
 
@@ -78,14 +74,15 @@
 .vaga-da-carta {
   display: block;
   width: var(--largura-da-carta);
-  aspect-ratio: 180 / 257;
-  border: 1.5px dashed rgb(238 227 201 / 0.34);
-  border-radius: 7%;
+  aspect-ratio: 160 / 228;
+  border: 2.5px dashed rgb(42 22 20 / 0.55);
+  border-radius: 9%;
+  background: rgb(42 22 20 / 0.22);
 }
 
-/* As cartas que fazem a combinação sobem um pouco e ganham um filete de latão. */
+/* As cartas que fazem a combinação sobem um pouco e ganham uma moldura dourada. */
 .carta[data-conta='true'] {
-  outline: 3px solid var(--latao);
+  outline: 3.5px solid var(--ouro);
   outline-offset: -1px;
   translate: 0 -3px;
 }
@@ -105,22 +102,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-top: 4px;
+  margin-top: 8px;
+}
+
+.linha-do-centro p {
+  text-wrap: balance;
 }
 
 .linha-do-centro strong {
-  color: var(--latao);
+  color: var(--ouro);
 }
 
 .botao-de-combinacoes {
   min-height: 40px;
-  padding: 2px 6px 0;
+  padding: 1px 9px 4px;
   font-size: 17px;
 }
 
-.botao-de-combinacoes[aria-expanded='true'] {
-  border-image-source: url('../recursos/interface/bloco-claro.webp');
-  color: var(--letra-de-papel);
+.botao[aria-expanded='true'] {
+  --cor: var(--ouro);
+  --cor-na-sombra: var(--ouro-na-sombra);
 }
 
 /* ---------- Canto de cima: opções ---------- */
@@ -134,7 +135,7 @@
 
 .opcoes-da-mesa {
   display: flex;
-  gap: 4px;
+  gap: 7px;
 }
 
 .botao-do-topo {
@@ -142,24 +143,29 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  padding: 0;
-  border: 7px solid transparent;
-  border-image: url('../recursos/interface/bloco-vazio.webp') 18 fill / 8px / 0 stretch;
-  background: none;
+  padding: 0 0 3px;
+  border: var(--traco);
+  border-radius: 13px;
+  background: var(--papel);
+  box-shadow: inset 0 -4px 0 var(--papel-na-sombra), 0 3px 0 var(--tinta);
   font-size: 25px;
 }
 
-.botao-do-topo:hover {
-  filter: brightness(1.3);
+.botao-do-topo:active {
+  box-shadow: inset 0 -2px 0 var(--papel-na-sombra), 0 0 0 var(--tinta);
+  translate: 0 3px;
 }
 
+/* Desligado: a peça apaga e o desenho fica riscado pelo próprio ícone. */
 .botao-do-topo[aria-pressed='false'] {
-  color: rgb(238 227 201 / 0.5);
+  background: #c9a987;
+  box-shadow: inset 0 -4px 0 #a98767, 0 3px 0 var(--tinta);
+  color: rgb(42 22 20 / 0.6);
 }
 
 .botao-do-topo[aria-expanded='true'] {
-  border-image-source: url('../recursos/interface/bloco-claro.webp');
-  color: var(--letra-de-papel);
+  background: var(--ouro);
+  box-shadow: inset 0 -4px 0 var(--ouro-na-sombra), 0 3px 0 var(--tinta);
 }
 
 .botao-das-opcoes {
@@ -215,28 +221,29 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 8px;
+  padding: 5px 13px 4px 10px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 14px;
+  background: #3d231d;
+  color: var(--texto-fraco-na-tabua);
 }
 
 .minhas-fichas svg {
-  color: var(--latao);
+  color: var(--ouro);
   font-size: 28px;
 }
 
 .minhas-fichas strong {
+  color: var(--texto-na-tabua);
   font-size: 28px;
   line-height: 1;
-}
-
-.minhas-fichas span {
-  color: var(--osso-apagado);
 }
 
 .painel-de-jogo {
   position: relative;
   z-index: 5;
   min-width: 0;
-  padding: 0 4px 2px;
+  padding: 12px 14px 14px;
 }
 
 .painel-de-jogo header {
@@ -253,41 +260,45 @@
 }
 
 .momento[data-tom='bom'] {
-  color: var(--latao);
+  color: var(--ouro);
 }
 
 .momento[data-tom='ruim'] {
-  color: var(--vermelho-claro);
+  color: #ffbfa8;
 }
 
 .segundos {
   flex: none;
-  color: var(--osso-apagado);
+  color: var(--texto-fraco-na-tabua);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .minha-combinacao {
   margin-top: 1px;
-  color: var(--osso-apagado);
+  color: var(--texto-fraco-na-tabua);
   font-size: 20px;
 }
 
 .barra-de-tempo {
-  height: 4px;
-  margin-top: 5px;
-  background: rgb(238 227 201 / 0.16);
+  height: 11px;
+  margin-top: 6px;
+  overflow: hidden;
+  border: 2.5px solid var(--tinta);
+  border-radius: 6px;
+  background: #5c3021;
 }
 
 .barra-de-tempo span {
   display: block;
   height: 100%;
-  background: var(--osso);
+  background: var(--ouro);
   transform-origin: left;
   transition: transform 0.2s linear;
 }
 
 .barra-de-tempo[data-acabando='true'] span {
-  background: var(--vermelho-claro);
+  background: #ff6a4d;
 }
 
 .linha-de-botoes {
@@ -297,8 +308,9 @@
 
 .jogadas {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .botoes-das-jogadas {
@@ -313,7 +325,7 @@
   gap: 0;
   min-height: 62px;
   padding-inline: 0;
-  font-weight: 400;
+  font-weight: 700;
   font-size: 18px;
 }
 
@@ -335,21 +347,22 @@
 
 .atalhos button {
   min-height: 40px;
-  padding: 2px 8px 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  padding: 1px 8px 0;
+  border: 2.5px solid transparent;
+  border-radius: 10px;
   background: none;
-  color: var(--osso-apagado);
+  color: var(--texto-fraco-na-tabua);
 }
 
 .atalhos button[aria-pressed='true'] {
-  border-bottom-color: var(--latao);
-  color: var(--osso);
+  border-color: var(--tinta);
+  background: var(--papel);
+  color: var(--tinta);
   font-weight: 700;
 }
 
 .aumento input {
-  --trilho: linear-gradient(90deg, var(--latao) calc(var(--parte) * 100%), rgb(238 227 201 / 0.24) 0);
+  --trilho: linear-gradient(90deg, var(--ouro) calc(var(--parte) * 100%), #5c3021 0);
   flex: 1;
   min-width: 90px;
   height: 40px;
@@ -360,40 +373,42 @@
 }
 
 .aumento input::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 12px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 6px;
   background: var(--trilho);
 }
 
 .aumento input::-moz-range-track {
-  height: 4px;
+  height: 12px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 6px;
   background: var(--trilho);
 }
 
-/* A peça do controle é uma ficha de barro. */
+/* A peça do controle é uma ficha do jogo. */
 .aumento input::-webkit-slider-thumb {
-  width: 28px;
-  height: 28px;
-  margin-top: -12px;
-  border: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: -13px;
+  border: 2.5px solid var(--tinta);
   border-radius: 50%;
   appearance: none;
   background:
-    radial-gradient(circle, #8e2a1d 0 33%, transparent 35%),
-    radial-gradient(circle, #ddcda6 0 45%, transparent 47%),
-    repeating-conic-gradient(#ddcda6 0 20deg, #8e2a1d 20deg 60deg);
-  box-shadow: 0 2px 5px rgb(0 0 0 / 0.6);
+    radial-gradient(circle, var(--vermelho) 0 33%, transparent 35%),
+    radial-gradient(circle, var(--papel) 0 45%, transparent 47%),
+    repeating-conic-gradient(var(--papel) 0 20deg, var(--vermelho) 20deg 60deg);
 }
 
 .aumento input::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border: 0;
+  width: 32px;
+  height: 32px;
+  border: 2.5px solid var(--tinta);
   border-radius: 50%;
   background:
-    radial-gradient(circle, #8e2a1d 0 33%, transparent 35%),
-    radial-gradient(circle, #ddcda6 0 45%, transparent 47%),
-    repeating-conic-gradient(#ddcda6 0 20deg, #8e2a1d 20deg 60deg);
-  box-shadow: 0 2px 5px rgb(0 0 0 / 0.6);
+    radial-gradient(circle, var(--vermelho) 0 33%, transparent 35%),
+    radial-gradient(circle, var(--papel) 0 45%, transparent 47%),
+    repeating-conic-gradient(var(--papel) 0 20deg, var(--vermelho) 20deg 60deg);
 }
 
 /* ---------- Emotes e frases ---------- */
@@ -412,7 +427,7 @@
   gap: 2px;
   width: 82px;
   min-height: 84px;
-  padding: 0;
+  padding: 2px 0 5px;
   font-size: 17px;
 }
 
@@ -426,14 +441,13 @@
   font-size: 38px;
 }
 
-.botao-redondo[aria-expanded='true'] {
-  border-image-source: url('../recursos/interface/bloco-claro.webp');
-  color: var(--letra-de-papel);
-}
-
+/* Retrato em um medalhão, com a cor da parede do saloon atrás. */
 .foto {
   display: block;
   overflow: hidden;
+  border: 2.5px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--turquesa);
 }
 
 .foto img {
@@ -446,9 +460,11 @@
 .bandeja {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 12px);
+  z-index: 1;
   display: grid;
-  gap: 4px;
+  gap: 5px;
+  padding: 10px;
 }
 
 .bandeja-de-emotes {
@@ -460,24 +476,29 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Na bandeja, cada opção é um papel pregado na tábua. */
 .emote,
 .frase,
 .provocacao {
-  border: 0;
-  background: none;
+  border: 2.5px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 700;
 }
 
 .emote {
   display: grid;
   justify-items: center;
-  gap: 2px;
-  padding: 4px 2px 6px;
+  gap: 4px;
+  padding: 7px 2px;
+  font-size: 17px;
   line-height: 1.05;
 }
 
 .emote .foto {
-  width: 88px;
-  height: 80px;
+  width: 78px;
+  height: 78px;
 }
 
 .frase {
@@ -486,13 +507,18 @@
   text-align: left;
 }
 
-.emote:hover,
-.frase:hover,
-.provocacao:hover,
 .emote:active,
 .frase:active,
 .provocacao:active {
-  background: rgb(238 227 201 / 0.14);
+  background: var(--ouro);
+}
+
+@media (hover: hover) {
+  .emote:hover,
+  .frase:hover,
+  .provocacao:hover {
+    background: var(--ouro);
+  }
 }
 
 /* ---------- Etiquetas presas na cena ---------- */
@@ -514,99 +540,117 @@
 .pessoa {
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .nome {
   position: relative;
   display: grid;
-  min-width: 92px;
+  min-width: 88px;
   max-width: 230px;
-  padding: 0 8px;
-  background: none;
+  padding: 3px 10px 4px;
   text-align: center;
-  line-height: 1.08;
+  line-height: 1.05;
 }
 
 .nome strong {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
 }
 
 .nome span {
-  color: var(--latao);
+  color: #a34a14;
   font-size: 17px;
+  font-weight: 700;
 }
 
 .nome em {
-  color: var(--osso-apagado);
+  color: #6f4a3a;
   font-size: 16px;
   font-style: normal;
 }
 
 .nome em[data-tom='bom'] {
-  color: var(--latao);
+  color: var(--verde);
   font-weight: 700;
 }
 
 .nome .barra-de-tempo {
+  height: 9px;
   margin: 3px 0 1px;
 }
 
-/* Na vez de alguém, a tinta dá lugar ao papel. */
 .pessoa[data-na-vez='true'] .nome {
-  border-image: url('../recursos/interface/bloco-claro.webp') 18 fill / 9px / 1px 4px stretch;
-  color: var(--letra-de-papel);
+  background: var(--ouro);
 }
 
 .pessoa[data-na-vez='true'] .nome :is(span, em) {
-  color: #6a4a26;
-}
-
-.pessoa[data-na-vez='true'] .barra-de-tempo {
-  background: rgb(43 29 19 / 0.22);
+  color: #6b2f12;
 }
 
 .pessoa[data-na-vez='true'] .barra-de-tempo span {
-  background: var(--vermelho);
+  background: #ff6a4d;
 }
 
 .pessoa[data-fora='true'] .nome,
 .pessoa[data-sem-conexao='true'] .nome {
-  opacity: 0.66;
+  background: #cdb08c;
+  color: #6f4a3a;
 }
 
-/* Fora da tela, uma seta aponta para onde a pessoa está. */
+.pessoa[data-fora='true'] .nome span,
+.pessoa[data-sem-conexao='true'] .nome span {
+  color: inherit;
+}
+
+/* Fora da tela, o papel ganha um bico que aponta para onde a pessoa está. */
 .pessoa:not([data-borda='dentro']) .nome::before {
   content: '';
   position: absolute;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  border: solid var(--osso);
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border: solid var(--tinta);
   border-width: 0 0 2.5px 2.5px;
+  background: inherit;
 }
 
 .pessoa[data-borda='esquerda'] .nome::before {
-  left: -8px;
-  transform: translateY(-50%) rotate(45deg);
+  left: -10px;
+  transform: rotate(45deg);
 }
 
 .pessoa[data-borda='direita'] .nome::before {
-  right: -8px;
-  transform: translateY(-50%) rotate(225deg);
+  right: -10px;
+  transform: rotate(225deg);
 }
 
 .balao {
+  position: relative;
   max-width: 230px;
-  padding: 0 8px;
-  border-image: url('../recursos/interface/bloco-claro.webp') 18 fill / 10px / 3px 6px stretch;
-  color: var(--letra-de-papel);
+  padding: 5px 12px 6px;
+  border-width: 3px;
+  border-radius: 18px;
+  background: #fffdf6;
   font-size: 21px;
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
   animation: aparecer 0.18s ease-out;
+}
+
+/* O rabicho do balão, virado para quem fala. */
+.balao::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: calc(50% - 7px);
+  width: 13px;
+  height: 13px;
+  border: solid var(--tinta);
+  border-width: 0 3px 3px 0;
+  background: inherit;
+  transform: rotate(45deg) skew(12deg, 12deg);
 }
 
 .meu-balao {
@@ -624,8 +668,11 @@
 }
 
 .aposta {
-  padding: 0 4px;
-  color: var(--latao);
+  padding: 3px 9px 2px;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: #3d231d;
+  color: var(--ouro);
   font-size: 18px;
   font-weight: 700;
   line-height: 1;
@@ -635,7 +682,9 @@
   z-index: 3;
   display: flex;
   align-items: center;
+  gap: 5px;
   max-width: calc(100vw - 24px);
+  padding: 8px;
 }
 
 .menu-do-amigo p {
@@ -646,10 +695,11 @@
 .provocacao {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 1px;
   width: 78px;
   min-height: 66px;
-  padding: 6px 2px 4px;
+  padding: 5px 2px 3px;
+  font-size: 17px;
 }
 
 .provocacao svg {
@@ -657,7 +707,7 @@
 }
 
 .ficha {
-  --cor-da-ficha: #2d4468;
+  --cor-da-ficha: #2f6aa3;
   display: grid;
   flex: none;
   place-items: center;
@@ -665,23 +715,23 @@
   height: 58px;
   margin: 0 4px;
   padding: 2px 0 0;
-  border: 0;
+  border: 2.5px solid var(--tinta);
   border-radius: 50%;
   background:
-    radial-gradient(circle, #ddcda6 0 50%, transparent 52%),
-    repeating-conic-gradient(#ddcda6 0 18deg, var(--cor-da-ficha) 18deg 60deg);
-  box-shadow: 0 3px 7px rgb(0 0 0 / 0.55);
-  color: var(--letra-de-papel);
+    radial-gradient(circle, var(--papel) 0 50%, transparent 52%),
+    repeating-conic-gradient(var(--papel) 0 18deg, var(--cor-da-ficha) 18deg 60deg);
+  box-shadow: 0 3px 0 var(--tinta);
+  color: var(--tinta);
   font-size: 18px;
   font-weight: 700;
 }
 
 .ficha[data-valor='100'] {
-  --cor-da-ficha: #2a2422;
+  --cor-da-ficha: #3b3038;
 }
 
 .ficha[data-valor='500'] {
-  --cor-da-ficha: #a5751f;
+  --cor-da-ficha: #e0a12f;
 }
 
 .ficha:disabled {
@@ -704,16 +754,19 @@
   translate: -50% 0;
   width: max-content;
   max-width: calc(100% - 48px);
-  padding: 2px 10px;
+  padding: 6px 14px;
   text-align: center;
+  text-wrap: balance;
   animation: aparecer 0.25s ease-out;
 }
 
 .faixa-de-conexao {
   top: var(--topo);
   z-index: 5;
-  border-image: url('../recursos/interface/bloco-vermelho.webp') 18 fill / 9px / 2px 6px stretch;
-  color: #fff3dc;
+  border: var(--traco);
+  border-radius: 13px;
+  background: var(--vermelho);
+  color: #fff6e3;
   font-weight: 700;
 }
 
@@ -730,7 +783,7 @@
 }
 
 .recados li {
-  padding: 0 8px;
+  padding: 4px 11px;
   animation: aparecer 0.2s ease-out;
 }
 
@@ -744,7 +797,8 @@
   justify-items: center;
   gap: 16px;
   padding: 24px;
-  background: rgb(14 9 6 / 0.88);
+  background: rgb(61 31 26 / 0.94);
+  color: var(--texto-na-tabua);
   text-align: center;
 }
 
@@ -761,7 +815,7 @@
   position: absolute;
   inset: 0;
   z-index: 4;
-  background: url('../recursos/interface/tomate.webp') center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-110 -110 220 230' stroke='%232a1614' stroke-width='4' stroke-linejoin='round'%3E%3Cpath fill='%23e8432a' d='M0-92C10-60 26-54 58-82 48-50 56-36 96-38 66-20 62-4 92 18 74 14 66 20 66 34V74C66 88 48 88 48 74V56C46 46 38 46 36 56V104C36 118 16 118 16 104V66C14 58 6 58 4 66V84C4 96-14 96-14 84V60C-18 50-26 50-30 60V92C-30 106-50 106-50 92V44C-54 34-64 34-84 44-66 18-66 4-98-6-62-12-58-28-80-60-46-46-26-56 0-92Z'/%3E%3Cpath fill='%23b92a1b' stroke='none' d='M-6-44C22-50 44-30 42-6 40 18 18 30-6 28-30 26-44 8-42-12-40-30-26-40-6-44Z'/%3E%3Cg fill='%23ffd98a' stroke='none'%3E%3Cellipse cx='-16' cy='-18' rx='5' ry='8' transform='rotate(-30 -16 -18)'/%3E%3Cellipse cx='14' cy='-22' rx='5' ry='8' transform='rotate(25 14 -22)'/%3E%3Cellipse cx='22' cy='6' rx='5' ry='8' transform='rotate(80 22 6)'/%3E%3Cellipse cx='-8' cy='10' rx='5' ry='8' transform='rotate(12 -8 10)'/%3E%3Cellipse cx='54' cy='-54' rx='4' ry='7'/%3E%3Cellipse cx='-60' cy='-32' rx='4' ry='7' transform='rotate(40 -60 -32)'/%3E%3C/g%3E%3Cpath fill='none' stroke='%23ffb09a' stroke-width='6' stroke-linecap='round' d='M-46-30C-42-44-34-52-24-58'/%3E%3C/svg%3E") center / contain no-repeat;
   animation: tomatada 3.1s ease-in forwards;
 }
 
@@ -789,13 +843,15 @@
 .folha {
   position: absolute;
   z-index: 4;
-  padding: 2px 10px 8px;
+  padding: 14px 20px 18px;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  border: 18px solid transparent;
-  border-image: url('../recursos/interface/papel.webp') 60 fill / 26px / 0 stretch;
-  color: var(--letra-de-papel);
-  scrollbar-color: #8a6b45 transparent;
+  border: var(--traco);
+  border-radius: 18px;
+  background: var(--papel);
+  box-shadow: 0 5px 0 rgb(42 22 20 / 0.6);
+  color: var(--tinta);
+  scrollbar-color: #b98a55 transparent;
   scrollbar-width: thin;
 }
 
@@ -857,7 +913,7 @@
   min-height: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-color: #8a6b45 transparent;
+  scrollbar-color: #b98a55 transparent;
   scrollbar-width: thin;
 }
 
@@ -875,7 +931,7 @@
   align-items: center;
   gap: 10px;
   padding: 7px 8px;
-  border-top: 1px solid rgb(43 29 19 / 0.28);
+  border-top: 2px dashed rgb(42 22 20 / 0.28);
 }
 
 .tabela-de-combinacoes h3 {
@@ -896,8 +952,12 @@
 }
 
 .tabela-de-combinacoes li[data-minha='true'] {
-  background: rgb(178 51 34 / 0.13);
-  box-shadow: inset 4px 0 0 var(--vermelho);
+  border-radius: 10px;
+  background: var(--ouro);
+}
+
+.tabela-de-combinacoes li[data-minha='true'] h3 span {
+  color: var(--vermelho-na-sombra);
 }
 
 .exemplo {
@@ -908,7 +968,6 @@
 
 .exemplo .carta {
   border-radius: 3px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
 .placar,
@@ -946,7 +1005,7 @@
 
 .placar :is(th, td) {
   padding: 4px;
-  border-bottom: 1px solid rgb(43 29 19 / 0.3);
+  border-bottom: 2px dashed rgb(42 22 20 / 0.28);
   font-weight: 400;
   text-align: right;
 }
@@ -963,21 +1022,19 @@
   font-weight: 700;
 }
 
-/* Foto três por quatro, com o fundo claro do fotógrafo. */
 .quem .foto {
   flex: none;
-  width: 46px;
-  height: 46px;
-  background: radial-gradient(circle at 40% 35%, #b59f78, #6f5a3e);
-  box-shadow: 0 0 0 2px #f0e4c6, 0 1px 4px 2px rgb(0 0 0 / 0.35);
+  width: 48px;
+  height: 48px;
 }
 
 .placar tbody tr[data-sou-eu='true'] {
-  background: rgb(178 51 34 / 0.12);
+  background: #ffe29a;
 }
 
 .placar td {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .placar td:last-child {
@@ -986,11 +1043,11 @@
 }
 
 .placar td[data-tom='ruim'] {
-  color: #98261a;
+  color: var(--vermelho-na-sombra);
 }
 
 .placar td[data-tom='bom'] {
-  color: #2d5a34;
+  color: var(--verde);
 }
 
 .convite {
@@ -1002,9 +1059,9 @@
   width: 100%;
   height: 44px;
   padding: 2px 10px 0;
-  border: 1.5px solid rgb(43 29 19 / 0.55);
-  border-radius: 0;
-  background: rgb(255 250 235 / 0.55);
+  border: var(--traco);
+  border-radius: 11px;
+  background: #fffaf0;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -1030,7 +1087,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #98261a;
+  color: var(--vermelho-na-sombra);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1080,7 +1137,7 @@
 
   .botao-redondo {
     width: 72px;
-    min-height: 66px;
+    min-height: 68px;
   }
 
   .botao-redondo .foto,
@@ -1097,8 +1154,13 @@
     --largura-da-carta: 62px;
   }
 
+  /* Do lado das minhas cartas, sem cobrir nenhuma. */
   .meu-balao {
+    right: 0;
     bottom: calc(var(--rodape) + 340px);
+    left: auto;
+    max-width: 210px;
+    translate: none;
   }
 }
 
@@ -1107,10 +1169,11 @@
     --margem: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
   }
 
+  /* Deixa livre o botão de opções; se faltar largura, a linha de baixo quebra. */
   .centro {
-    --largura-da-carta: min(13.6vw, 58px);
-    padding: 0;
-    border-width: 10px 8px;
+    --largura-da-carta: min(13.2vw, 58px);
+    max-width: calc(100% - 2 * var(--margem) - 54px);
+    padding: 7px 7px 6px;
   }
 
   .comunitarias {
@@ -1119,7 +1182,9 @@
 
   .linha-do-centro {
     gap: 8px;
+    margin-top: 6px;
     font-size: 17px;
+    line-height: 1.05;
   }
 
   .botao-das-opcoes {
@@ -1130,7 +1195,7 @@
   .opcoes-da-mesa {
     display: none;
     flex-direction: column;
-    margin-top: 4px;
+    margin-top: 7px;
   }
 
   .topo[data-aberta='true'] .opcoes-da-mesa {
@@ -1139,12 +1204,12 @@
 
   .folha {
     z-index: 6;
-    padding-inline: 2px;
+    padding: 10px 12px 14px;
   }
 
   .tabela-de-combinacoes {
-    top: calc(var(--topo) + 142px);
-    max-height: calc(100% - var(--topo) - 142px - var(--altura-do-painel, 100px) - var(--rodape));
+    top: calc(var(--topo) + 146px);
+    max-height: calc(100% - var(--topo) - 154px - var(--altura-do-painel, 100px) - var(--rodape));
   }
 
   /* Com o painel baixo, as cartas de verdade aparecem na mesa e não precisam se repetir aqui. */
@@ -1188,16 +1253,20 @@
   }
 
   .bandeja-de-emotes {
-    width: calc(100vw - 44px);
+    width: calc(100vw - 2 * var(--margem));
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .bandeja-de-frases {
-    width: calc(100vw - 44px);
+    width: calc(100vw - 2 * var(--margem));
+  }
+
+  .emote {
+    font-size: min(17px, 4.1vw);
   }
 
   .nome strong {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .nome span,
@@ -1206,7 +1275,22 @@
   }
 
   .provocacao {
-    width: 70px;
+    width: 68px;
+    font-size: 15px;
+  }
+
+  /* Só o desenho, no vão ao lado das cartas comunitárias, para não empurrar os nomes para cima dos rostos. */
+  .voltar-para-a-mesa {
+    --cor: var(--ouro);
+    --cor-na-sombra: var(--ouro-na-sombra);
+    width: 46px;
+    min-height: 46px;
+    padding: 0 0 3px;
+  }
+
+  .voltar-para-a-mesa span,
+  .topo[data-aberta='true'] ~ .voltar-para-a-mesa {
+    display: none;
   }
 
   .dica {
@@ -1218,9 +1302,8 @@
 
 @media (max-height: 560px) and (orientation: landscape) {
   .centro {
-    --largura-da-carta: 44px;
-    padding: 0;
-    border-width: 8px 12px;
+    --largura-da-carta: 43px;
+    padding: 6px 7px 5px;
   }
 
   .comunitarias {
@@ -1229,7 +1312,7 @@
 
   .linha-do-centro {
     gap: 10px;
-    margin-top: 2px;
+    margin-top: 5px;
     font-size: 16px;
   }
 
@@ -1245,7 +1328,7 @@
   }
 
   .rodape {
-    grid-template-columns: 1fr minmax(0, 376px);
+    grid-template-columns: 1fr min(376px, 52vw);
     gap: 10px;
   }
 
@@ -1254,14 +1337,21 @@
     gap: 8px;
   }
 
+  /* A bandeja abre por cima das minhas cartas, porque do outro lado está o painel. */
+  .expressoes {
+    position: static;
+  }
+
   .bandeja {
     right: auto;
+    bottom: 64px;
     left: 0;
+    gap: 4px;
+    padding: 6px;
   }
 
   .painel-de-jogo {
-    padding: 0;
-    border-width: 8px 12px;
+    padding: 7px 10px 9px;
   }
 
   .botoes-das-jogadas .botao {
@@ -1283,7 +1373,7 @@
   }
 
   .barra-de-tempo {
-    height: 3px;
+    height: 9px;
     margin-top: 3px;
   }
 
@@ -1325,8 +1415,9 @@
   }
 
   .botao-redondo {
-    width: 58px;
-    min-height: 54px;
+    width: 60px;
+    min-height: 56px;
+    padding: 1px 0 4px;
     font-size: 14px;
   }
 
@@ -1340,26 +1431,23 @@
     font-size: 23px;
   }
 
-  .bandeja {
-    gap: 0;
-  }
-
   .bandeja-de-emotes {
-    grid-template-columns: repeat(3, 94px);
+    grid-template-columns: repeat(3, 88px);
   }
 
   .emote {
-    padding: 0 2px 2px;
-    font-size: 15px;
+    gap: 1px;
+    padding: 3px 0;
+    font-size: 13px;
   }
 
   .emote .foto {
-    width: 58px;
+    width: 48px;
     height: 48px;
   }
 
   .bandeja-de-frases {
-    width: 300px;
+    width: 284px;
   }
 
   .frase {
@@ -1383,7 +1471,14 @@
   }
 
   .meu-balao {
-    bottom: calc(var(--rodape) + 140px);
+    bottom: calc(var(--rodape) + 72px);
+    left: calc(var(--margem) + 116px);
+    max-width: min(230px, 48vw - 150px);
+    translate: none;
+  }
+
+  .folha h2 {
+    font-size: 25px;
   }
 
   .recados li {
@@ -1393,10 +1488,9 @@
   .tabela-de-combinacoes {
     top: calc(var(--topo) + 98px);
     bottom: 2px;
-    width: min(470px, calc(100% - 376px - 2 * var(--margem)));
+    width: min(470px, calc(100% - min(376px, 52vw) - 2 * var(--margem)));
     max-height: none;
   }
-
 
   /* Do lado oposto ao painel, para caberem inteiras mesmo na minha vez. */
   .placar,
@@ -1404,7 +1498,7 @@
     top: calc(var(--topo) - 8px);
     right: auto;
     left: calc(var(--margem) - 8px);
-    width: min(430px, calc(100% - 376px - 2 * var(--margem)));
+    width: min(430px, calc(100% - min(376px, 52vw) - 2 * var(--margem)));
     max-height: calc(100% - var(--topo));
   }
 
@@ -1414,5 +1508,20 @@
 
   .voltar-para-a-mesa {
     top: calc(var(--topo) + 46px);
+  }
+}
+
+/* Celular pequeno deitado: na tabela, o nome e as cartas já dizem tudo. */
+@media (max-height: 560px) and (max-width: 760px) and (orientation: landscape) {
+  .tabela-de-combinacoes {
+    padding-inline: 12px;
+  }
+
+  .tabela-de-combinacoes li p {
+    display: none;
+  }
+
+  .exemplo {
+    --largura-da-carta: 26px;
   }
 }

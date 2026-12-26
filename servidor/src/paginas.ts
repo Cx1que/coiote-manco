@@ -11,8 +11,6 @@ const TIPOS_DE_ARQUIVO: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
-  // Malhas do saloon e dos personagens.
-  '.bin': 'application/octet-stream',
 };
 
 /** Cópias compactadas que a montagem do jogo deixa ao lado dos arquivos, da melhor para a mais aceita. */

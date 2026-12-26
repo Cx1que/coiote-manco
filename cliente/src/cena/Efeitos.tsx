@@ -1,25 +1,11 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
-  DynamicDrawUsage,
-  Euler,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  MeshStandardMaterial,
-  Quaternion,
-  ShaderMaterial,
-  SphereGeometry,
-  Vector3,
-  type Material,
-} from 'three';
+import { Euler, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3, type BufferGeometry, type Material } from 'three';
 import { FichasDePresente } from './Fichas';
-import { criarTomate } from './personagem/objetosDaMao';
-import { criarBolaDeLuz } from './saloon/montarSaloon';
+import { cilindro, esfera } from './desenho/formas';
+import { juntarPecas } from './desenho/pecas';
+import { criarTinta } from './desenho/tinta';
+import { pecasDoTomate } from './personagem/objetosDaMao';
 import { relogio } from './tempo';
 
 const MAXIMO_DE_PARTICULAS = 160;
@@ -33,6 +19,9 @@ interface Particula {
   tamanho: number;
   giro: number;
 }
+
+/** Quanto do tamanho a partícula mostra em cada momento da vida, de 0 a 1. */
+type Crescimento = (vida: number) => number;
 
 interface Lancamento {
   id: number;
@@ -105,7 +94,7 @@ export class CentralDeEfeitos {
   }
 
   levantarPoeira(ponto: Vector3): void {
-    this.criarParticulas(this.poeira, 30, () => ({
+    this.criarParticulas(this.poeira, 18, () => ({
       posicao: ponto.clone().add(new Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.4)),
       velocidade: new Vector3((Math.random() - 0.5) * 0.7, 0.1 + Math.random() * 0.4, (Math.random() - 0.5) * 0.7),
       gravidade: -0.08,
@@ -135,18 +124,18 @@ export function Efeitos({ central }: { central: CentralDeEfeitos }) {
   useEffect(() => central.assinar(() => redesenhar((contagem) => contagem + 1)), [central]);
   const pecas = useMemo(
     () => ({
-      gota: new SphereGeometry(0.011, 8, 6),
-      molho: new MeshStandardMaterial({ color: '#b5300f', roughness: 0.2 }),
-      moeda: new CylinderGeometry(0.012, 0.012, 0.0022, 14),
-      ouro: new MeshStandardMaterial({ color: '#d9a23a', metalness: 0.85, roughness: 0.3, emissive: '#5a3a08' }),
+      tinta: criarTinta(),
+      gota: juntarPecas([{ forma: esfera(0.014, 6), cor: '#e8432a', traco: 0.6 }]),
+      moeda: juntarPecas([{ forma: cilindro(0.017, 0.017, 0.005, 9), cor: '#f4c542', traco: 0.6 }]),
+      nuvem: juntarPecas([{ forma: esfera(0.1, 8), cor: '#ecd2a4', brilho: 0.25 }]),
     }),
     [],
   );
   return (
     <>
-      <Punhado particulas={central.molho} geometria={pecas.gota} material={pecas.molho} />
-      <Punhado particulas={central.moedas} geometria={pecas.moeda} material={pecas.ouro} />
-      <Poeira particulas={central.poeira} />
+      <Punhado particulas={central.molho} geometria={pecas.gota} material={pecas.tinta} crescimento={encolherNoFim} />
+      <Punhado particulas={central.moedas} geometria={pecas.moeda} material={pecas.tinta} crescimento={encolherNoFim} />
+      <Punhado particulas={central.poeira} geometria={pecas.nuvem} material={pecas.tinta} crescimento={incharESumir} />
       {central.lancamentos.map((lancamento) => (
         <TomateVoando key={lancamento.id} {...lancamento} />
       ))}
@@ -169,8 +158,19 @@ const giroAtual = new Quaternion();
 const escalaAtual = new Vector3();
 const angulos = new Euler();
 
-/** Coisinhas sólidas que caem: gotas de tomate e moedas. */
-function Punhado({ particulas, geometria, material }: { particulas: Particula[]; geometria: BufferGeometry; material: Material }) {
+const encolherNoFim: Crescimento = (vida) => Math.min(1, (1 - vida) * 4);
+/** Bolota de poeira de desenho animado: incha depressa e murcha devagar. */
+const incharESumir: Crescimento = (vida) => Math.min(1, vida * 5) * (1 - vida) ** 0.7;
+
+interface PropriedadesDoPunhado {
+  particulas: Particula[];
+  geometria: BufferGeometry;
+  material: Material;
+  crescimento: Crescimento;
+}
+
+/** Coisinhas que voam: gotas de tomate, moedas e bolotas de poeira. */
+function Punhado({ particulas, geometria, material, crescimento }: PropriedadesDoPunhado) {
   const malhaRef = useRef<InstancedMesh>(null);
   useFrame(() => {
     const malha = malhaRef.current;
@@ -182,74 +182,21 @@ function Punhado({ particulas, geometria, material }: { particulas: Particula[];
     if (!malha.visible) return;
     particulas.forEach(({ posicao, velocidade, gravidade, nascimento, duracao, tamanho, giro }, indice) => {
       const tempo = agora - nascimento;
-      const quantoFalta = 1 - tempo / duracao;
       posicaoAtual.copy(posicao).addScaledVector(velocidade, tempo);
       posicaoAtual.y -= (gravidade * tempo * tempo) / 2;
       giroAtual.setFromEuler(angulos.set(giro + tempo * 9, giro * 2 + tempo * 6, giro));
-      malha.setMatrixAt(indice, matriz.compose(posicaoAtual, giroAtual, escalaAtual.setScalar(Math.max(0.001, tamanho * Math.min(1, quantoFalta * 4)))));
+      malha.setMatrixAt(indice, matriz.compose(posicaoAtual, giroAtual, escalaAtual.setScalar(Math.max(0.001, tamanho * crescimento(tempo / duracao)))));
     });
     malha.instanceMatrix.needsUpdate = true;
   });
   return <instancedMesh ref={malhaRef} args={[geometria, material, MAXIMO_DE_PARTICULAS]} visible={false} frustumCulled={false} />;
 }
 
-/** Nuvem de poeira: manchas moles que crescem e somem. */
-function Poeira({ particulas }: { particulas: Particula[] }) {
-  const { geometria, material } = useMemo(criarNuvem, []);
-  useFrame(({ size, gl, camera }) => {
-    const agora = relogio.agora();
-    tirarAsQueAcabaram(particulas, agora);
-    geometria.setDrawRange(0, particulas.length);
-    if (particulas.length === 0) return;
-    // Metros viram pixels do mesmo jeito que na projeção da câmera.
-    material.uniforms['escala']!.value = (size.height * gl.getPixelRatio() * camera.projectionMatrix.elements[5]!) / 2;
-    const [posicoes, aparencias] = [geometria.getAttribute('position'), geometria.getAttribute('aparencia')];
-    particulas.forEach(({ posicao, velocidade, gravidade, nascimento, duracao, tamanho }, indice) => {
-      const vida = (agora - nascimento) / duracao;
-      const tempo = (1 - Math.exp(-2.2 * vida)) * duracao * 0.6;
-      posicoes.setXYZ(indice, posicao.x + velocidade.x * tempo, posicao.y + velocidade.y * tempo - (gravidade * tempo * tempo) / 2, posicao.z + velocidade.z * tempo);
-      aparencias.setXY(indice, tamanho * (0.16 + 0.3 * vida), 0.34 * Math.sin(Math.min(1, vida * 1.02) * Math.PI) ** 0.8);
-    });
-    posicoes.needsUpdate = aparencias.needsUpdate = true;
-  });
-  return <points geometry={geometria} material={material} frustumCulled={false} />;
-}
-
-function criarNuvem(): { geometria: BufferGeometry; material: ShaderMaterial } {
-  const geometria = new BufferGeometry();
-  geometria.setAttribute('position', new BufferAttribute(new Float32Array(MAXIMO_DE_PARTICULAS * 3), 3).setUsage(DynamicDrawUsage));
-  geometria.setAttribute('aparencia', new BufferAttribute(new Float32Array(MAXIMO_DE_PARTICULAS * 2), 2).setUsage(DynamicDrawUsage));
-  const material = new ShaderMaterial({
-    uniforms: { mancha: { value: criarBolaDeLuz([[0, 1], [0.4, 0.55], [1, 0]]) }, cor: { value: new Color('#7d6242') }, escala: { value: 1 } },
-    vertexShader: /* glsl */ `
-      attribute vec2 aparencia;
-      uniform float escala;
-      varying float forca;
-      void main() {
-        vec4 naCamera = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * naCamera;
-        gl_PointSize = aparencia.x * escala / -naCamera.z;
-        forca = aparencia.y;
-      }`,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D mancha;
-      uniform vec3 cor;
-      varying float forca;
-      void main() {
-        gl_FragColor = vec4(cor, texture2D(mancha, gl_PointCoord).a * forca);
-        #include <colorspace_fragment>
-      }`,
-    transparent: true,
-    depthWrite: false,
-  });
-  return { geometria, material };
-}
-
 const SEGUNDOS_DE_VOO_DO_TOMATE = 0.52;
 
 function TomateVoando({ origem, destino, aoAcertar }: Lancamento) {
   const grupoRef = useRef<Group>(null);
-  const tomate = useMemo(criarTomate, []);
+  const tomate = useMemo(() => new Mesh(juntarPecas(pecasDoTomate()), criarTinta()), []);
   const inicio = useRef(relogio.agora());
   const jaAcertou = useRef(false);
 

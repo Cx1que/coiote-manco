@@ -7,7 +7,7 @@ import { descreverAcao, formatarFichas, formatarSaldo } from './textos';
 import { useTempoRestante } from './useTempoRestante';
 
 /** Acima do chapéu de quem está sentado. */
-const ALTURA_DO_NOME = 1.56;
+const ALTURA_DO_NOME = 1.66;
 const ALTURA_DO_VALOR = 0.075;
 
 export interface Fala {

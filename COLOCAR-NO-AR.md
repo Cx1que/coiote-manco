@@ -45,7 +45,7 @@ O link não vence. Vale guardar o da turma e usar sempre o mesmo.
 - **As fichas não ficam guardadas.** Quando o servidor dorme, reinicia ou recebe uma versão nova, todo
   mundo volta com 1.000 fichas e o placar zera. Quem estava jogando senta de novo sozinho.
 - **São 750 horas por mês**, somando todos os serviços gratuitos da sua conta.
-- **A primeira visita baixa uns 7 MB.** Depois disso o navegador guarda os arquivos e abre rápido.
+- **A primeira visita baixa menos de 1 MB.** Depois disso o navegador guarda os arquivos e abre na hora.
 
 ## Atualizar o jogo
 

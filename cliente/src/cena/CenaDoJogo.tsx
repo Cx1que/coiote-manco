@@ -7,16 +7,14 @@ import { CartasNaMesa } from './Cartas';
 import type { DiretorDaCena } from './DiretorDaCena';
 import { Efeitos } from './Efeitos';
 import { FichasNaMesa } from './Fichas';
-import { Iluminacao } from './Iluminacao';
 import { MesaDePoquer } from './MesaDePoquer';
 import type { OlharDoJogador } from './OlharDoJogador';
-import { QualidadeAutomatica } from './QualidadeAutomatica';
+import { QualidadeAutomatica, nitidezInicial } from './QualidadeAutomatica';
 import { APARENCIA_DO_DEALER } from './dealer';
 import { lugarDoDealer, lugarDoJogador } from './disposicao';
 import { ProjetorDeEtiquetas } from './etiquetas';
 import type { ControleDoPersonagem } from './personagem/ControleDoPersonagem';
 import { Personagem } from './personagem/Personagem';
-import { EXPOSICAO, REVELACAO } from './revelacao';
 import { Saloon } from './saloon/Saloon';
 import { alturaDoTremor } from './tremor';
 
@@ -47,21 +45,21 @@ export function CenaDoJogo(propriedades: PropriedadesDaCena) {
   const amigos = mesa.jogadores.filter((jogador) => jogador.id !== eu?.id);
   const primeiraPessoa = usePrimeiraPessoa(etapa, movimentoReduzido);
   const dealer = useMemo(lugarDoDealer, []);
-  const telaPequena = useMemo(() => Math.min(window.innerWidth, window.innerHeight) < 600, []);
-  const [comSombras, setComSombras] = useState(true);
 
   return (
     <Canvas
-      shadows="percentage"
-      dpr={[1, telaPequena ? 1.6 : 1.75]}
-      camera={{ fov: 45, near: 0.05, far: 30 }}
-      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: REVELACAO, toneMappingExposure: EXPOSICAO }}
+      // As cores já saem prontas da tinta: nada de curva de exposição nem de conversão no fim.
+      flat
+      linear
+      frameloop="never"
+      dpr={nitidezInicial()}
+      camera={{ fov: 45, near: 0.05, far: 40 }}
+      gl={{ antialias: true, powerPreference: 'high-performance' }}
       onPointerMissed={aoTocarNoVazio}
       style={{ touchAction: 'none' }}
     >
       <CameraDoJogador assento={meuAssento} etapa={etapa} olhar={olhar} aoOlhar={aoOlhar} movimentoReduzido={movimentoReduzido} />
-      <QualidadeAutomatica aoDesligarSombras={() => setComSombras(false)} />
-      <Iluminacao comSombras={comSombras} telaPequena={telaPequena} />
+      <QualidadeAutomatica />
       <Saloon movimentoReduzido={movimentoReduzido} aoFicarPronto={aoFicarPronta} />
       <MesaDePoquer />
 
