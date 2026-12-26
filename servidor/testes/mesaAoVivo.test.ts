@@ -41,13 +41,27 @@ function chegarNaPrimeiraVez(abas: AbaDeTeste[]): AbaDeTeste {
 }
 
 describe('esperar gente', () => {
-  it('só entrega as cartas quando a terceira pessoa senta', () => {
-    const [ana] = sentarTodos('Ana', 'Beto');
+  it('só entrega as cartas quando a segunda pessoa senta', () => {
+    const [ana] = sentarTodos('Ana');
     vi.advanceTimersByTime(MINUTO);
     expect(ana!.mesa.fase).toBe('espera');
-    sentarTodos('Caio');
+    sentarTodos('Beto');
     vi.advanceTimersByTime(3 * SEGUNDO);
     expect(ana!.mesa.fase).toBe('entrega');
+  });
+
+  it('quem chega com a mão em andamento assiste e entra na próxima', () => {
+    const abas = sentarTodos('Ana', 'Beto');
+    chegarNaPrimeiraVez(abas);
+    const [caio] = sentarTodos('Caio');
+    expect(caio!.eu).toMatchObject({ situacao: 'fora', cartas: [] });
+    esperarAte(caio!, () => {
+      if (caio!.mesa.mao === 2 && caio!.mesa.fase === 'apostas') return true;
+      quemEstaNaVez(abas)?.jogar({ tipo: 'desistir' });
+      return false;
+    });
+    expect(caio!.eu.situacao).toBe('jogando');
+    expect(caio!.eu.cartas).toHaveLength(2);
   });
 
   it('depois de começar, segue com duas pessoas e para com uma', () => {

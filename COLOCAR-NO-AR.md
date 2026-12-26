@@ -28,8 +28,8 @@ git push -u origin main
 ## 3. Conferir antes de chamar os amigos
 
 Abra o endereço. A página cria uma mesa e põe o código dela no fim do endereço, como em
-`?mesa=espora-4821`. Copie esse endereço completo para mais duas abas e sente em cada uma com um nome
-diferente. Cada aba conta como uma pessoa, então a mão começa quando a terceira senta.
+`?mesa=espora-4821`. Copie esse endereço completo para outra aba e sente nela com um nome diferente. Cada
+aba conta como uma pessoa, então a mão começa quando a segunda senta.
 
 ## 4. Chamar os amigos
 

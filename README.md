@@ -1,6 +1,6 @@
 # Coiote Manco
 
-Pôquer Texas Hold'em em 3D, num saloon de desenho animado do velho oeste, para 3 a 5 amigos. Cada pessoa
+Pôquer Texas Hold'em em 3D, num saloon de desenho animado do velho oeste, para 2 a 5 amigos. Cada pessoa
 monta um personagem, senta à mesa em primeira pessoa e joga enquanto provoca os outros. Os amigos entram por
 um link, sem criar conta, no celular ou no computador.
 
@@ -17,8 +17,8 @@ npm test           # regras do pôquer, servidor e conexão
 npm run typecheck
 ```
 
-Para testar sozinho, sente à mesa e abra o mesmo endereço, com o `?mesa=` no fim, em mais duas abas. Cada
-aba conta como uma pessoa.
+Para testar sozinho, sente à mesa e abra o mesmo endereço, com o `?mesa=` no fim, em outra aba. Cada aba
+conta como uma pessoa.
 
 Para jogar com quem está na mesma rede Wi-Fi, sem hospedar nada:
 
@@ -80,8 +80,9 @@ Para mexer no visual: as cores que a pessoa escolhe ficam em `compartilhado/src/
 
 ## Regras desta mesa
 
-- Texas Hold'em sem limite, de 3 a 5 jogadores, cada um com 1.000 fichas. Os blinds são 10 e 20.
-- A primeira mão começa com 3 pessoas. Se alguém sair, a mesa continua com 2.
+- Texas Hold'em sem limite, de 2 a 5 jogadores, cada um com 1.000 fichas. Os blinds são 10 e 20.
+- A mão começa assim que duas pessoas estão sentadas. Quem chega depois entra na mão seguinte.
+- Com só duas pessoas, quem tem o botão paga o small blind, fala primeiro antes do flop e por último depois.
 - 20 segundos por jogada. Se o tempo acabar, a pessoa passa; se houver aposta para pagar, desiste.
 - Quem fica sem fichas recebe 500 e joga de barril até voltar a ter 1.000.
 - Quem levanta no meio da mão perde o que já apostou.

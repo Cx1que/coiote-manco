@@ -32,10 +32,11 @@ const fichas = (mesa: EstadoDaMesa) => Object.fromEntries(mesa.jogadores.map((jo
 const lucros = (mesa: EstadoDaMesa) => Object.fromEntries(mesa.jogadores.map((jogador) => [jogador.id, jogador.desfecho?.lucro ?? null]));
 
 describe('começar a mão', () => {
-  it('pede três pessoas para abrir e segue com duas', () => {
-    expect(quantasPessoasFaltam(mesaCom({ ana: 1000, beto: 1000 }))).toBe(1);
-    expect(() => comecarMao(mesaCom({ ana: 1000, beto: 1000 }), sorteioPrevisivel(1))).toThrow(JogadaInvalida);
-    expect(quantasPessoasFaltam({ ...mesaCom({ ana: 1000, beto: 1000 }), mao: 4 })).toBe(0);
+  it('abre com duas pessoas, mas não com uma só', () => {
+    expect(quantasPessoasFaltam(mesaCom({ ana: 1000 }))).toBe(1);
+    expect(() => comecarMao(mesaCom({ ana: 1000 }), sorteioPrevisivel(1))).toThrow(JogadaInvalida);
+    expect(quantasPessoasFaltam(mesaCom({ ana: 1000, beto: 1000 }))).toBe(0);
+    expect(comecarMao(mesaCom({ ana: 1000, beto: 1000 }), sorteioPrevisivel(1))).toMatchObject({ fase: 'entrega', mao: 1 });
   });
 
   it('põe os blinds, dá duas cartas a cada um e chama quem vem depois do big blind', () => {

@@ -1,7 +1,7 @@
 /** Tudo o que dá para ajustar no jogo sem mexer na lógica. */
 export const REGRAS = {
-  /** Gente para abrir a primeira mão. Depois disso, a mesa segue enquanto houver duas pessoas. */
-  minimoParaComecar: 3,
+  /** Gente para abrir a primeira mão e para a mesa seguir depois dela. Quem chega mais tarde entra na mão seguinte. */
+  minimoParaComecar: 2,
   minimoParaContinuar: 2,
   maximoDeJogadores: 5,
 
