@@ -1,6 +1,6 @@
 import type { Aparencia } from '@coiote/compartilhado';
 import { Group, Mesh, Sphere, Vector2, Vector3, type BufferGeometry, type Bone, type ShaderMaterial } from 'three';
-import { juntarPecas } from '../desenho/pecas';
+import { juntarPecas, lerCor, mudarBrilho } from '../desenho/pecas';
 import { corParaATinta, criarTinta } from '../desenho/tinta';
 import { pecasDoAcessorio } from './acessorios';
 import { pecasDaBarba } from './barbas';
@@ -42,7 +42,8 @@ export class Boneco {
   private readonly expressoes = new Float32Array(EXPRESSOES.length);
   private readonly noRosto = { olhar: { value: new Vector2() }, sujeira: { value: 0 }, choro: { value: 0 }, tempo: { value: 0 } };
 
-  constructor(aparencia: Aparencia, { traje = aparencia.roupa, primeiraPessoa = false }: OpcoesDoBoneco = {}) {
+  constructor(escolhida: Aparencia, { traje = escolhida.roupa, primeiraPessoa = false }: OpcoesDoBoneco = {}) {
+    const aparencia = { ...escolhida, corDoCabelo: corDosPelos(escolhida) };
     this.ossos = this.esqueleto.ossos;
     this.temChapeu = aparencia.chapeu !== 'nenhum';
     const tinta = criarTinta({ ossos: { quantidade: QUANTIDADE_DE_JUNTAS, matrizes: this.esqueleto.matrizes } });
@@ -103,6 +104,13 @@ export class Boneco {
     this.corpo.material.dispose();
     this.rosto?.material.dispose();
   }
+}
+
+/** Barba e sobrancelha quase da cor da pele sumiriam no rosto: nesse caso, os pelos escurecem. */
+function corDosPelos({ corDoCabelo, tomDePele }: Aparencia): string {
+  const pele = lerCor(tomDePele);
+  const diferenca = lerCor(corDoCabelo).reduce((soma, tom, canal) => soma + Math.abs(tom - pele[canal]!), 0);
+  return diferenca < 0.12 ? mudarBrilho(corDoCabelo, -0.1) : corDoCabelo;
 }
 
 // ---------------------------------------------------------------------------
